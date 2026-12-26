@@ -2,7 +2,7 @@
 
 One day told in eight short films, drawn in code. Every film starts and ends on the same yellow disc. In between it is a headlight, a yolk, the noon sun, the o in a word, a station, an umbrella and a bedside lamp.
 
-**[Watch it](https://hammadashraf96.github.io/daylong/)** · [Take a film apart](https://hammadashraf96.github.io/daylong/films.html) · [Cut your own order](https://hammadashraf96.github.io/daylong/cut.html) · [Download the 64-second video](https://hammadashraf96.github.io/daylong/video/daylong.mp4)
+**[Watch it](https://hammadashraf96.github.io/daylong/)** · [Take a film apart](https://hammadashraf96.github.io/daylong/films.html) · [Make your own](https://hammadashraf96.github.io/daylong/cut.html) · [Download the 64-second video](https://hammadashraf96.github.io/daylong/video/daylong.mp4)
 
 <img src="docs/screenshots/daylong.gif" alt="A second from each film: a bus, an egg, a bouncing disc, shadows spelling noon, a yawning word, a transit map, umbrellas and a building at night" width="640">
 
@@ -23,6 +23,20 @@ One day told in eight short films, drawn in code. Every film starts and ends on 
 - Because the first and last frames match, every film loops, and any film cuts to any other.
 - Sound is made in the browser from oscillators and noise. Each film has a cue list: `[time, instrument, pitch, level, length]`.
 - Plain JavaScript modules. No library, no build step.
+
+## Use the films as templates
+
+[Make your own](https://hammadashraf96.github.io/daylong/cut.html) has placeholders, like an After Effects template:
+
+| Placeholder | Where it shows |
+| --- | --- |
+| Headline, line under it, picture or logo, background | the card, which can follow any film |
+| A word of up to 4 letters or numbers | Noon |
+| A name | the side of the bus |
+| Music or voice | under the whole thing, with or without the films' own sounds |
+| Disc colour | every film |
+
+**Save as video** records 1080p at 30 frames a second in real time: MP4 where the browser can write H.264, WebM otherwise. **Save for a website** gives one HTML file to put in an `<iframe>`; it loads the player from this site. Open that file in the editor to carry on. Pictures and sound are never uploaded.
 
 ## Run it
 

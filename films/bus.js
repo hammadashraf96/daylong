@@ -1,4 +1,4 @@
-import { W, CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, line, at, disc } from "./kit.js";
+import { slots, fitText, W, CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, line, at, disc } from "./kit.js";
 const BG = "#12363D", FAR = "#1B4850", MID = "#0C282E", ROAD = "#081D22", BODY = "#E4573D", GLASS = "#F6E3B4", DARK = "#0A2127";
 const GY = 850; // road line
 // how far the street has rolled by time t (the bus holds the middle of the frame)
@@ -31,11 +31,12 @@ export default {
       const x0 = nose - len, k = len / 960;
       // beam
       const b = seg(t, 1.35, 1.7, E.out) * (1 - seg(t, 6.8, 7.1));
-      if (b > 0) { const g = c.createLinearGradient(nose, 0, nose + 620, 0); g.addColorStop(0, `rgba(255,200,61,${0.42 * b})`); g.addColorStop(1, "rgba(255,200,61,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(nose - 40, 726 + dip); c.lineTo(nose + 640, 620); c.lineTo(nose + 640, GY + 90); c.lineTo(nose - 40, 762 + dip); c.fill(); }
+      if (b > 0) { const g = c.createLinearGradient(nose, 0, nose + 620, 0); g.addColorStop(0, YELLOW + Math.round(107 * b).toString(16).padStart(2, "0")); g.addColorStop(1, YELLOW + "00"); c.fillStyle = g; c.beginPath(); c.moveTo(nose - 40, 726 + dip); c.lineTo(nose + 640, 620); c.lineTo(nose + 640, GY + 90); c.lineTo(nose - 40, 762 + dip); c.fill(); }
       at(c, nose - 480, GY - 40, lean, 1, 1, () => {
         c.translate(-(nose - 480), -(GY - 40)); c.translate(0, dip);
         rr(c, x0, top, len, 370, 44, BODY); rr(c, x0, 700, len, 16, 0, "#B93F2B");
         rr(c, x0 + 36, top + 20, Math.max(0, len - 200), 16, 8, "#C94A33");
+        if (slots.sign && k > 0.6) fitText(c, slots.sign, x0 + 44, 663, 670 * k, 52, "#FFF3DC", "left");
         // windows light one by one, back to front; a head in some
         for (let i = 0; i < 5; i++) { const wx = x0 + 44 * k + i * 140 * k, on = seg(t, 1.25 + i * 0.09, 1.45 + i * 0.09, E.out); rr(c, wx, 486, 120 * k, 140, 16, DARK);
           c.save(); rr(c, wx, 486, 120 * k, 140, 16); c.clip(); c.globalAlpha = on; c.fillStyle = GLASS; c.fillRect(wx, 486, 130, 140); c.globalAlpha = 1;

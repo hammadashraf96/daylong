@@ -1,4 +1,4 @@
-import { CX, CY, R, E, TAU, clamp, lerp, seg, keys, ring, fill, circle, rr, line, at, disc } from "./kit.js";
+import { CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, fill, circle, rr, line, at, disc } from "./kit.js";
 const BG = "#E9EFF1", INK = "#17324D";
 // lines run on eight directions from the middle; u is one step
 const u = 92, L = [
@@ -29,7 +29,7 @@ export default {
       const arr = ARR(i), hp = seg(t, arr - 0.12, arr + 0.3, E.back) * (1 - seg(t, 7.0, 7.2, E.in));
       const N = 4, S = (k) => lerp(210, l.len, k / N);
       for (let k = 0; k <= N; k++) { const s = S(k); if (s > end + 1) continue; const q = pos(l, s), a = E.back(clamp((end - s) / 60 + (g >= 1 ? 1 : 0))); circle(c, q[0], q[1], (k === N ? 25 : 17) * a, l.col); circle(c, q[0], q[1], (k === N ? 15 : 9.5) * a, "#FFFFFF"); }
-      if (hp > 0) { const q = pos(l, end), up = q[1] < CY ? -1 : -1; at(c, q[0], q[1] - 24, 0, hp, hp, () => { c.fillStyle = INK; c.beginPath(); c.moveTo(-54, -58); c.lineTo(0, -106); c.lineTo(54, -58); c.closePath(); c.fill(); c.lineJoin = "round"; c.lineWidth = 12; c.strokeStyle = INK; c.stroke(); rr(c, -42, -62, 84, 62, 6, INK); const w = seg(t, arr + 0.12, arr + 0.24, E.out); rr(c, -15, -48, 30, 32, 4, w > 0 ? "#FFC83D" : "#33506C"); }); }
+      if (hp > 0) { const q = pos(l, end), up = q[1] < CY ? -1 : -1; at(c, q[0], q[1] - 24, 0, hp, hp, () => { c.fillStyle = INK; c.beginPath(); c.moveTo(-54, -58); c.lineTo(0, -106); c.lineTo(54, -58); c.closePath(); c.fill(); c.lineJoin = "round"; c.lineWidth = 12; c.strokeStyle = INK; c.stroke(); rr(c, -42, -62, 84, 62, 6, INK); const w = seg(t, arr + 0.12, arr + 0.24, E.out); rr(c, -15, -48, 30, 32, 4, w > 0 ? YELLOW : "#33506C"); }); }
       // the train: four hops between stations, easing at each one
       const go = clamp((t - 2.15 - i * 0.05) / (arr - 2.15 - i * 0.05)); if (go > 0 && go < 1) { const n = N + 1, f = go * n, k = Math.floor(f), from = k === 0 ? 0 : S(k - 1), s = lerp(from, S(k), E.io(f - k) * 0.75 + (f - k) * 0.25), tail = Math.max(0, s - 92); line(c, part(l, tail, s), 40, l.col); line(c, part(l, tail, s), 26, "#FFFFFF"); if (s > 60) line(c, part(l, Math.max(tail, s - 6), s), 14, INK); }
     });
