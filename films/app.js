@@ -1,4 +1,4 @@
-import { TALL, CX, CY, vals, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, fill, rr, at, circle, inkOn, para, fitText, pic, disc } from "./kit.js?v=2e48c5f3";
+import { TALL, CX, CY, vals, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, fill, rr, at, circle, inkOn, para, fitText, pic, disc } from "./kit.js?v=57a4fef2";
 const PW = 470, PH = 940, TAP = [1.75, 2.75, 3.75], SPOT = [[-90, -210], [100, 20], [-40, 260]];
 export default {
   id: "app", title: "App promo", poster: 4.6,

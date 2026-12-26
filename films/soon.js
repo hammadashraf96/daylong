@@ -1,4 +1,4 @@
-import { TALL, CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, fill, circle, rr, at, disc } from "./kit.js?v=2e48c5f3";
+import { TALL, CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, fill, circle, rr, at, disc } from "./kit.js?v=57a4fef2";
 const BG = "#B7A4E3", INK = "#3A1746", COFFEE = "#5B2A1C", W0 = 84;
 // letters are drawn as thick strokes, so they can sag like rope. y runs from -150 (top) to 150 (baseline)
 const arc = (x, y, r, a, b, n = 18) => Array.from({ length: n + 1 }, (_, i) => { const u = lerp(a, b, i / n); return [x + Math.cos(u) * r, y + Math.sin(u) * r]; });
