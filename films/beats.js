@@ -1,4 +1,4 @@
-import { TALL, CX, CY, R, YELLOW, vals, song, clip, E, TAU, clamp, lerp, seg, mix, fill, rr, circle, line, inkOn, measure, fitText, pic, disc } from "./kit.js?v=0e9e7102";
+import { TALL, CX, CY, R, YELLOW, vals, song, clip, E, TAU, clamp, lerp, seg, mix, fill, rr, circle, line, inkOn, measure, fitText, pic, disc } from "./kit.js?v=eb0cbd19";
 // Photos change on the beats of the customer's song. Without a song it plays its own drum loop.
 // Several of these in a row are one long film: `song.at` is how far this one starts into the run, `song.len` how long the run is.
 const CLOSE = 0.85, HOW = ["punch", "right", "bands", "up", "hole", "left"];
@@ -12,27 +12,29 @@ let memo = { key: "" };
 export const matched = () => vals.beats.match && song.own && vals.beats.pics.length > 0;
 // the time the disc takes to close at the end; without it the last picture stays to the end
 const tail = () => (vals.beats.noball ? 0 : CLOSE);
-const holds = () => vals.beats.pics.reduce((m, q) => m + q.hold, 0);
-// the beats of a run that starts `base` seconds into the video, and the ones a photo may change on: never closer than 0.36 s, because faster can make people ill
+// how many changes a picture stays for; "one picture on every beat" overrules it
+const stay = (q) => (vals.beats.each ? 1 : q?.hold || 1);
+const holds = () => vals.beats.pics.reduce((m, q) => m + stay(q), 0);
+// the beats of a run that starts `base` seconds into the video, and the ones a photo may change on: never closer than 0.36 s, or three a second with one on every beat, because faster can make people ill
 const count = (base, len) => {
   const C = clip(), kept = song.beats.filter(([t]) => t >= song.from && t < song.from + C), beats = []; for (let lap = Math.floor(base / C); lap * C < base + len; lap++) for (const [t, s] of kept) { const x = t - song.from + lap * C - base; if (x > 0.3 && x < len - tail() - 0.15) beats.push({ t: x, s }); }
   // without the disc to open from, the first picture is there from the start and leaves on the first beat
   if (vals.beats.noball) beats.unshift({ t: 0, s: 0.5 }); else if (!beats.length || beats[0].t > 0.95) beats.unshift({ t: 0.5, s: 0.5 });
-  const gaps = song.beats.slice(1).map((b, i) => b[0] - song.beats[i][0]).sort((a, b) => a - b), gap = gaps[gaps.length >> 1] || 0.5, least = Math.max(0.36, gap * (vals.beats.calm && !matched() ? 1.9 : 0.9)); let last = -9;
-  return { beats, fast: gap < 0.36, slots: beats.filter((b) => b.t - last >= least && ((last = b.t), true)) };
+  const gaps = song.beats.slice(1).map((b, i) => b[0] - song.beats[i][0]).sort((a, b) => a - b), gap = gaps[gaps.length >> 1] || 0.5, each = vals.beats.each, least = each ? 1 / 3 : Math.max(0.36, gap * (vals.beats.calm && !matched() ? 1.9 : 0.9)); let last = -9;
+  return { beats, fast: gap < (each ? 1 / 3 : 0.36), slots: beats.filter((b) => b.t - last >= least && ((last = b.t), true)) };
 };
 // how long a run has to be to give every picture its beat: the disc closes on the beat after the last one
 export const need = (base) => { const m = holds(); for (let len = 16; len < 7200; len *= 2) { const { slots } = count(base, len); if (slots.length > m) return slots[m].t + tail(); } return 3600; };
 // every beat of the run in its own time: { t, s (how hard), cut (photo number, or none), how, big }
 export const plan = () => {
-  const have = vals.beats.pics || [], n = have.length || SETS.length, key = [song.id, song.start, song.len, vals.beats.calm, vals.beats.once, vals.beats.match, vals.beats.noball].join(); if (memo.key === key && memo.have === have) return memo;
+  const have = vals.beats.pics || [], n = have.length || SETS.length, key = [song.id, song.start, song.len, vals.beats.calm, vals.beats.once, vals.beats.match, vals.beats.noball, vals.beats.each].join(); if (memo.key === key && memo.have === have) return memo;
   const base = song.start, C = clip(), { beats, slots, fast } = count(base, song.len), hard = beats.map((b) => b.s).sort((a, b) => b - a)[Math.floor(beats.length / 5)] ?? 1; let big = -9, k = 0, h = 0, wait = 0, room = 0, done = 0;
   // how many pictures fit: what the chosen ones take, then one change each
-  for (let j = 0; j < slots.length; room++) j += have[room]?.hold || 1;
+  for (let j = 0; j < slots.length; room++) j += stay(have[room]);
   // without repeats, too few pictures are spread over the whole sound; one that stays longer keeps its larger share
-  const sum = holds(), once = (vals.beats.once || matched()) && have.length > 0, spread = once && sum < slots.length;
+  const sum = holds(), each = vals.beats.each, once = ((vals.beats.once && !each) || matched()) && have.length > 0, spread = once && sum < slots.length;
   // never two flashes closer than a second
-  slots.forEach((b, j) => { if (spread ? j < Math.floor((done * slots.length) / sum) : wait > 0) { wait--; return; } const o = have[k % n] || PLAIN, auto = o.in === "auto"; wait = o.hold - 1; done += o.hold; b.cut = k; b.how = !k ? "first" : auto ? HOW[h++ % HOW.length] : o.in; if (k && ((auto && b.s >= hard && b.s > 0) || o.in === "flash") && b.t - big > 1.4) { b.big = true; big = b.t; if (auto && n > 3 && h % 2 && !once) b.how = "four"; } k++; });
+  slots.forEach((b, j) => { if (spread ? j < Math.floor((done * slots.length) / sum) : wait > 0) { wait--; return; } const o = have[k % n] || PLAIN, auto = o.in === "auto" || (each && o.in === "four"); wait = stay(o) - 1; done += stay(o); b.cut = k; b.how = !k ? "first" : auto ? HOW[h++ % HOW.length] : o.in; if (k && ((auto && b.s >= hard && b.s > 0) || o.in === "flash") && b.t - big > 1.4) { b.big = true; big = b.t; if (auto && n > 3 && h % 2 && !once && !each) b.how = "four"; } k++; });
   // words in groups short enough to read at a glance
   const lines = []; for (let lap = Math.floor(base / C); lap * C < base + song.len; lap++) for (const [a, z, w] of song.words) { if (z <= song.from || a >= song.from + C) continue; const s = a - song.from + lap * C - base, e = z - song.from + lap * C - base; if (e < 0.6 || s > song.len - CLOSE) continue; const l = lines[lines.length - 1]; if (l && s - l.end < 0.7 && l.words.length < 4 && l.text.length + w.length < 22 && !/[.,!?;:]$/.test(l.text)) { l.words.push([s, w]); l.text += " " + w; l.end = e; } else lines.push({ from: s, end: e, text: w, words: [[s, w]] }); }
   return (memo = { key, beats, cuts: beats.filter((b) => b.how), lines, have, n, room, fast, end: song.len - (vals.beats.noball ? 0 : 0.3) });
@@ -49,7 +51,7 @@ const scene = (c, i, x, y, w, h) => {
 export default {
   id: "beats", title: "Photos on the beat", poster: 3.22, joins: true,
   note: "Add your photos and a song, as many and as long as you like. The beats are found for you, and the photos change on them. Choose an effect for each one, or leave it to the song. The hardest beats get the biggest moves, and the disc bounces in time.",
-  fields: [{ key: "pics", type: "images", label: "Pictures", value: [] }, { key: "title", type: "text", label: "Title", max: 32, value: "Your title" }, { key: "calm", type: "check", label: "Calmer: change the photo on every second beat", value: false }, { key: "once", type: "check", label: "Do not repeat pictures", value: false }, { key: "match", type: "check", label: "Fit the music to the pictures, one per beat", value: false }, { key: "noball", type: "check", label: "Remove the ball", value: false }, { key: "bg", type: "color", label: "Background", value: "#2B1B3D" }],
+  fields: [{ key: "pics", type: "images", label: "Pictures", value: [] }, { key: "title", type: "text", label: "Title", max: 32, value: "Your title" }, { key: "calm", type: "check", label: "Calmer: change the photo on every second beat", value: false }, { key: "once", type: "check", label: "Do not repeat pictures", value: false }, { key: "match", type: "check", label: "Fit the music to the pictures, one per beat", value: false }, { key: "noball", type: "check", label: "Remove the ball", value: false }, { key: "each", type: "check", label: "One picture on every beat", value: false }, { key: "bg", type: "color", label: "Background", value: "#2B1B3D" }],
   get bg() { return vals.beats.bg; }, get ink() { return inkOn(vals.beats.bg); },
   // the customer's song brings its own drums
   get cues() { return song.own ? [] : Array.from({ length: 15 }, (_, i) => i * 0.5 + 0.5).flatMap((t, i) => [[t, "thud", i % 2 ? 150 : 72, i % 2 ? 0.45 : 0.9], [t + 0.25, "hiss", 7000, 0.35], ...(i % 2 ? [[t, "hiss", 2400, 0.8]] : []), ...[0, 0.25].map((d, k) => [t + d, "pluck", [131, 131, 156, 175, 131, 131, 196, 175][(i * 2 + k) % 8], 0.5])]); },
