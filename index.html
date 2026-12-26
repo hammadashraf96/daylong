@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daylong: one day in eight short films</title>
+<meta name="description" content="Eight looping films drawn in code. Each starts and ends on the same yellow disc: a headlight, a yolk, the noon sun, a bedside lamp.">
+<meta name="author" content="Hammad Ashraf">
+<meta name="theme-color" content="#231D4F">
+<link rel="canonical" href="https://hammadashraf96.github.io/daylong/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://hammadashraf96.github.io/daylong/"><meta property="og:title" content="Daylong: one day in eight short films"><meta property="og:description" content="Eight looping films drawn in code. Each starts and ends on the same yellow disc: a headlight, a yolk, the noon sun, a bedside lamp."><meta property="og:image" content="https://hammadashraf96.github.io/daylong/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1"><link rel="stylesheet" href="motion.css?v=1">
+</head>
+<body class="watch">
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="index.html">Daylong</a><nav aria-label="Pages"><a href="index.html" aria-current="page">Watch</a><a href="films.html">Films</a><a href="cut.html">Cut your own</a><a href="about.html">About</a></nav></header>
+<main id="main" class="wrap">
+<canvas class="stage" width="1920" height="1080" data-no-motion role="img" aria-label="The films, playing in order"></canvas>
+<div class="day" data-no-motion><i class="sun" aria-hidden="true"></i><button type="button" data-i="0" aria-label="05:00, First bus"><b>05:00</b><span>First bus</span></button><button type="button" data-i="1" aria-label="07:00, Sunny side"><b>07:00</b><span>Sunny side</span></button><button type="button" data-i="2" aria-label="09:00, Down to work"><b>09:00</b><span>Down to work</span></button><button type="button" data-i="3" aria-label="12:00, Noon"><b>12:00</b><span>Noon</span></button><button type="button" data-i="4" aria-label="15:00, Soon"><b>15:00</b><span>Soon</span></button><button type="button" data-i="5" aria-label="17:30, Home time"><b>17:30</b><span>Home time</span></button><button type="button" data-i="6" aria-label="20:00, Two umbrellas"><b>20:00</b><span>Two umbrellas</span></button><button type="button" data-i="7" aria-label="23:00, Lights out"><b>23:00</b><span>Lights out</span></button></div>
+<div class="intro"><div><h1>One day in eight short films</h1><p id="hello">Every film starts and ends on the same yellow disc. In between it is a headlight, a yolk, the sun, and five other things.</p></div>
+<div class="bar"><button class="btn" type="button" data-do="play">Play</button><button class="btn line" type="button" data-do="sound" aria-pressed="false">Sound off</button><button class="btn line" type="button" data-do="full">Full screen</button></div></div>
+<noscript><p>The films are drawn by JavaScript. Without it you can still <a href="video/daylong.mp4">watch the video</a>.</p></noscript>
+</main>
+<footer><p>Made by <a href="https://hammadashraf96.github.io">Hammad Ashraf</a> with Claude</p><p><a href="https://github.com/hammadashraf96/daylong">Source on GitHub</a></p></footer>
+<script src="motion.js?v=1" defer></script>
+<script type="module" src="watch.js?v=1"></script>
+</body>
+</html>

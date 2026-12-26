@@ -1,0 +1,65 @@
+# writes the HTML pages from one shell: python3 tools/pages.py
+import pathlib
+R = pathlib.Path(__file__).resolve().parent.parent
+U = "https://hammadashraf96.github.io/daylong/"
+F = [("bus","05:00","First bus"),("egg","07:00","Sunny side"),("stairs","09:00","Down to work"),("noon","12:00","Noon"),("soon","15:00","Soon"),("home","17:30","Home time"),("rain","20:00","Two umbrellas"),("lights","23:00","Lights out")]
+TABS = [("index.html","Watch"),("films.html","Films"),("cut.html","Cut your own"),("about.html","About")]
+def page(name, title, desc, body, script="", cls="", base=""):
+    nav = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h==name else ""}>{t}</a>' for h,t in TABS)
+    url = U if name=="index.html" else U+name
+    robots = '<meta name="robots" content="noindex">\n' if base else ""
+    (R/name).write_text(f'''<!doctype html>
+<html lang="en">
+<head>
+{base}<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+{robots}<meta name="author" content="Hammad Ashraf">
+<meta name="theme-color" content="#231D4F">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website"><meta property="og:url" content="{url}"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:image" content="{U}img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1"><link rel="stylesheet" href="motion.css?v=1">
+</head>
+<body class="{cls}">
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="index.html">Daylong</a><nav aria-label="Pages">{nav}</nav></header>
+<main id="main" class="wrap">
+{body}
+</main>
+<footer><p>Made by <a href="https://hammadashraf96.github.io">Hammad Ashraf</a> with Claude</p><p><a href="https://github.com/hammadashraf96/daylong">Source on GitHub</a></p></footer>
+<script src="motion.js?v=1" defer></script>
+{script}
+</body>
+</html>
+''')
+days = "".join(f'<button type="button" data-i="{i}" aria-label="{t}, {n}"><b>{t}</b><span>{n}</span></button>' for i,(k,t,n) in enumerate(F))
+page("index.html","Daylong: one day in eight short films","Eight looping films drawn in code. Each starts and ends on the same yellow disc: a headlight, a yolk, the noon sun, a bedside lamp.",f'''<canvas class="stage" width="1920" height="1080" data-no-motion role="img" aria-label="The films, playing in order"></canvas>
+<div class="day" data-no-motion><i class="sun" aria-hidden="true"></i>{days}</div>
+<div class="intro"><div><h1>One day in eight short films</h1><p id="hello">Every film starts and ends on the same yellow disc. In between it is a headlight, a yolk, the sun, and five other things.</p></div>
+<div class="bar"><button class="btn" type="button" data-do="play">Play</button><button class="btn line" type="button" data-do="sound" aria-pressed="false">Sound off</button><button class="btn line" type="button" data-do="full">Full screen</button></div></div>
+<noscript><p>The films are drawn by JavaScript. Without it you can still <a href="video/daylong.mp4">watch the video</a>.</p></noscript>''','<script type="module" src="watch.js?v=1"></script>',"watch")
+pick = "".join(f'<button type="button" data-id="{k}" aria-pressed="false"><img src="img/{k}.webp" alt="" width="640" height="360">{n}</button>' for k,t,n in F)
+page("films.html","The eight films, up close | Daylong","Scrub through each film, slow it down, see the path the disc takes, copy the brief and download the video.",f'''<h1>Pick a film and take it apart</h1>
+<div class="pick" role="group" aria-label="Films">{pick}</div>
+<div class="film"><div data-no-motion><canvas class="stage" width="1920" height="1080" role="img" aria-label="The film you picked"></canvas>
+<div class="scrub"><input type="range" min="0" max="7.99" step="0.01" value="0" aria-label="Time in the film"><output>0.00 s</output></div>
+<div class="bar"><button class="btn" type="button" data-do="play">Play</button><button class="btn line" type="button" data-do="sound" aria-pressed="false">Sound off</button><button class="btn line" type="button" id="slow" aria-pressed="false">Quarter speed</button><button class="btn line" type="button" id="work" aria-pressed="false">Show the disc's path</button></div></div>
+<div class="about-film" data-no-motion aria-live="polite"><div><p class="time" id="f-time"></p><h2 id="f-title"></h2></div><p id="f-note"></p>
+<div class="bar"><a class="btn line" id="f-mp4" download>Download MP4</a><a class="btn line" id="f-src">Read the code</a></div>
+<div class="brief"><h3>The brief</h3><p class="how">The film described from start to finish. Give it to an AI as a prompt, or draw it yourself.</p><p id="f-brief"></p><div><button class="btn line" type="button" id="copy">Copy the brief</button></div></div></div></div>''','<script type="module" src="films.js?v=1"></script>')
+bank = "".join(f'<button type="button" data-id="{k}" aria-label="Add {n}"><img src="img/{k}.webp" alt="" width="640" height="360">{n}</button>' for k,t,n in F)
+page("cut.html","Cut your own day | Daylong","Put the films in any order. They all begin and end on the same disc, so every cut matches.",f'''<h1>Put the day in your own order</h1>
+<div class="cut"><div data-no-motion><canvas class="stage" width="1920" height="1080" role="img" aria-label="Your cut"></canvas><div class="bar"><button class="btn" type="button" data-do="play">Play</button><button class="btn line" type="button" data-do="sound" aria-pressed="false">Sound off</button><button class="btn line" type="button" id="shuffle">Shuffle</button><button class="btn line" type="button" id="share">Copy a link to this cut</button></div></div>
+<div data-no-motion><h2>Your cut</h2><p id="len" aria-live="polite"></p><ol class="strip" id="strip"></ol><h2>Add a film</h2><div class="bank">{bank}</div></div></div>''','<script type="module" src="cut.js?v=1"></script>')
+eight = "".join(f'<figure><img src="img/{k}.webp" alt="A frame from {n}" width="640" height="360" loading="lazy"><figcaption>{t} {n}</figcaption></figure>' for k,t,n in F)
+page("about.html","About Daylong","Why eight films share one yellow disc, how they are made, and the galleries that were studied first.",f'''<div class="text"><div><h1>One rule, eight films</h1><p class="lead" style="margin-top:16px">The first and last frame of every film is a yellow disc, 180 pixels wide, in the middle of a 1920 by 1080 frame. What happens in the eight seconds between is up to the hour of the day.</p></div>
+<section><h2>What the rule buys</h2><div><p>Each film loops without a seam. Any film can also cut to any other, because the eye is already on the disc when the background changes. That is why <a href="cut.html">your own order</a> works as well as ours.</p><p>It also gives each film a job: turn the disc into something, make it matter to the story, then give it back.</p></div></section>
+<section><h2>How they are made</h2><div><p>Each film is one JavaScript function that takes a time and draws that moment on a canvas. Nothing is recorded or stored between frames, so you can drag to any point, play at quarter speed, or export video from the same code.</p><p>The sounds are made in the browser too, from oscillators and filtered noise, on a cue list that sits next to the drawing code. There is no library, no build step and no stock art.</p></div></section>
+<section><h2>What was studied first</h2><div><p><a href="https://prompt-motion.com/">Prompt Motion</a> collects motion videos made with AI along with their prompts. Going through frames from the videos at the top of its front page showed how much they rely on a small wind-up before a move, one idea per shot, and cuts on a matching shape. It also showed that several share one look, black and orange with corner marks and a timecode, so these films stay away from it.</p><p><a href="https://60fps.design">60fps</a>, <a href="https://www.designspells.com">Design Spells</a> and <a href="https://motionsites.ai">MotionSites</a> were the other references, for small interface details. No footage, artwork, prompts or code from any of them is used here.</p></div></section>
+<section><h2>Use them</h2><div><p>The code is under the MIT license. Take a film, change its colours, or write a ninth one: the <a href="https://github.com/hammadashraf96/daylong#add-a-film">readme</a> shows how. The typeface is Familjen Grotesk, under the Open Font License.</p></div></section>
+<div class="eight">{eight}</div></div>''','<script type="module">import { FILMS } from "./films/index.js"; import { paint } from "./player.js"; const h = new Date().getHours(); paint([...FILMS].reverse().find((f) => f.hour <= h) || FILMS[7]);</script>')
+page("404.html","Not found | Daylong","This page is not here.",'''<div class="lost"><h1>This page rolled away</h1><p>The disc is still here. Throw it around, or <a href="index.html">go back to the films</a>.</p><canvas aria-label="A yellow disc you can throw"></canvas></div>''','<script src="lost.js?v=1" defer></script>',base='<base href="/daylong/">\n')
