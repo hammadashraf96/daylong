@@ -1,4 +1,4 @@
-import { TALL, CX, CY, R, YELLOW, vals, song, clip, E, TAU, clamp, lerp, seg, mix, fill, rr, circle, line, inkOn, measure, fitText, pic, disc } from "./kit.js?v=eb0cbd19";
+import { TALL, CX, CY, R, YELLOW, vals, song, clip, E, TAU, clamp, lerp, seg, mix, fill, rr, circle, line, inkOn, measure, fitText, pic, disc } from "./kit.js?v=293ac218";
 // Photos change on the beats of the customer's song. Without a song it plays its own drum loop.
 // Several of these in a row are one long film: `song.at` is how far this one starts into the run, `song.len` how long the run is.
 const CLOSE = 0.85, HOW = ["punch", "right", "bands", "up", "hole", "left"];
@@ -48,7 +48,7 @@ const scene = (c, i, x, y, w, h) => {
   else for (let k = 6; k > 0; k--) circle(c, X - s * 0.16, Y + s * 0.1, s * 0.16 * k, [a, b, d][k % 3]);
   c.restore();
 };
-export default {
+const film = {
   id: "beats", title: "Photos on the beat", poster: 3.22, joins: true,
   note: "Add your photos and a song, as many and as long as you like. The beats are found for you, and the photos change on them. Choose an effect for each one, or leave it to the song. The hardest beats get the biggest moves, and the disc bounces in time.",
   fields: [{ key: "pics", type: "images", label: "Pictures", value: [] }, { key: "title", type: "text", label: "Title", max: 32, value: "Your title" }, { key: "calm", type: "check", label: "Calmer: change the photo on every second beat", value: false }, { key: "once", type: "check", label: "Do not repeat pictures", value: false }, { key: "match", type: "check", label: "Fit the music to the pictures, one per beat", value: false }, { key: "noball", type: "check", label: "Remove the ball", value: false }, { key: "each", type: "check", label: "One picture on every beat", value: false }, { key: "bg", type: "color", label: "Background", value: "#2B1B3D" }],
@@ -96,4 +96,16 @@ export default {
     if (go > 0.3 && close === 0) { c.globalAlpha = 0.22 * go * (1 - hop / 700); c.fillStyle = "#0B1B1B"; c.beginPath(); c.ellipse(x, land + r - 2, r * 0.9, 10, 0, 0, TAU); c.fill(); c.globalAlpha = 1; }
     return disc(c, x, y, r, close > 0 ? lerp(flat, 1, close) : flat);
   },
+};
+export default film;
+// one effect on a sample picture, for the effects panel. It borrows the film's settings for one drawing and puts everything back.
+const LAP = 2.4, BEATS = [[0.7, 0.8], [1.2, 0.5], [1.7, 0.5]];
+export const preview = (c, kind, value, time, ims, frozen) => {
+  const mine = vals.beats, was = { ...song }, held = memo, lap = Math.floor(time / LAP), how = kind === "look" ? "cut" : value === "auto" ? HOW[lap % HOW.length] : value;
+  try {
+    vals.beats = { ...mine, title: "", noball: true, calm: false, once: false, match: false, each: false, pics: ims.map((im, i) => ({ ...PLAIN, im, ...(i === 1 ? { in: how, look: kind === "look" ? value : "none", hold: 8 } : {}) })) };
+    Object.assign(song, { id: -1, own: true, beats: BEATS, words: [], dur: LAP, from: 0, to: LAP, start: 0, at: 0, len: LAP }); memo = { key: "" };
+    // a look is about the picture while it shows, so it skips the one before
+    film.draw(c, frozen ? (kind === "look" ? 1.23 : 0.76) : kind === "look" ? 0.7 + (time % (LAP - 0.7)) : time % LAP);
+  } finally { vals.beats = mine; Object.assign(song, was); memo = held; }
 };

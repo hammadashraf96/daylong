@@ -1,4 +1,4 @@
-import { TALL, CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, fill, circle, rr, line, at, disc } from "./kit.js?v=eb0cbd19";
+import { TALL, CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, fill, circle, rr, line, at, disc } from "./kit.js?v=293ac218";
 const BG = "#E9EFF1", INK = "#17324D";
 // lines run on eight directions from the middle; u is one step
 const u = 92, L = [
