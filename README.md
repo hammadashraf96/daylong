@@ -26,7 +26,7 @@ One day told in eight short films, drawn in code. Every film starts and ends on 
 
 ## Templates
 
-[Pick one](https://hammadashraf96.github.io/daylong/templates.html), fill in the placeholders, and save a video or a file for your website. Each runs for 8 seconds, and several can go in one video.
+[Pick one](https://hammadashraf96.github.io/daylong/templates.html), fill in the placeholders, and save a video or a file for your website. Each runs for 8 seconds, and several can go in one video. Every template and film comes wide (1920 x 1080) or vertical (1080 x 1920) for Reels, TikTok and Shorts.
 
 | Template | What you put in |
 | --- | --- |
@@ -61,7 +61,7 @@ python3 -m http.server 8090   # then open http://localhost:8090
 
 ## Add a template
 
-Same as a film, plus `fields`: the placeholders the editor shows. Each is `{ key, type, label, max, value, at }`, where `type` is `text`, `word`, `image`, `color` or `check`, and `at` is the second at which it can be seen. Read them in `draw` from `vals.<id>.<key>`. Add it to `TEMPLATES` in `films/index.js`, to `T` in `tools/pages.py` and to the `--posters` list in `tools/render.mjs`. Do not rename an `id` or `key` later: files people have saved use them.
+Same as a film, plus `fields`: the placeholders the editor shows. Each is `{ key, type, label, max, value, at }`, where `type` is `text`, `word`, `image`, `color` or `check`, and `at` is the second at which it can be seen. Read them in `draw` from `vals.<id>.<key>`. Add it to `TEMPLATES` in `films/index.js`, to `T` in `tools/pages.py` and to the `--posters` list in `tools/render.mjs`. For vertical, check `TALL`: the frame then runs from x 240 to 1680 and y -740 to 1820 around the same centre, and words should stay inside x 360 to 1540, y -450 to 1330, clear of the buttons apps put on top. Do not rename an `id` or `key` later: files people have saved use them.
 
 ## Tools
 

@@ -40,6 +40,8 @@ footer { padding: var(--s6) var(--gut) var(--s5); display: flex; flex-wrap: wrap
 .sun { position: absolute; top: -2px; left: 0; width: 24px; height: 24px; margin-left: -6px; border-radius: 50%; background: var(--disc); box-shadow: 0 0 0 2px var(--ink); pointer-events: none; z-index: 1; will-change: transform; }
 .intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s4) var(--s6); padding-block: var(--s4) var(--s5); } .intro p { max-width: 58ch; margin-top: var(--s2); }
 
+canvas.stage.tall { aspect-ratio: 9 / 16; width: auto; height: min(74svh, 720px); max-width: 100%; margin-inline: auto; border-radius: 12px; box-shadow: 0 0 0 2px var(--rule); } .shape { margin-bottom: var(--s4); }
+
 /* films */
 main > h1 { padding-top: var(--s4); }
 .pick { display: grid; grid-template-columns: repeat(8, 1fr); gap: var(--s3); padding-block: var(--s4); }

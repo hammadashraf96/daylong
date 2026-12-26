@@ -1,4 +1,4 @@
-import { CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, fill, circle, rr, line, at, disc } from "./kit.js";
+import { TALL, CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, fill, circle, rr, line, at, disc } from "./kit.js";
 const BG = "#E9EFF1", INK = "#17324D";
 // lines run on eight directions from the middle; u is one step
 const u = 92, L = [
@@ -6,7 +6,9 @@ const u = 92, L = [
   ["#EF8A2B", [[-1, 0], [-5, 0], [-6, -1], [-8.6, -1]]], ["#D6418A", [[-1, -1], [-3, -3], [-5, -3], [-5.9, -3.9]]], ["#17324D", [[0, -1], [0, -2.6], [1.3, -3.9], [3.4, -3.9]]], ["#22A7B8", [[1, -1], [2.4, -2.4], [2.4, -2.41], [6.2, -4.1]]],
 ];
 L[7][1] = [[1, -1], [2.6, -2.6], [4.6, -2.6], [5.8, -3.8]]; L[0][1] = [[1, 0], [4, 0], [5, -1], [8.6, -1]];
-const LINES = L.map(([col, p]) => { const pts = [[0, 0], ...p].map(([x, y]) => [CX + x * u, CY + y * u]); let len = 0; const d = pts.map((q, i) => (i ? (len += Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1])) : 0)); return { col, pts, d, len }; });
+const make = (at) => L.map(([col, p]) => { const pts = [[0, 0], ...p].map(at); let len = 0; const d = pts.map((q, i) => (i ? (len += Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1])) : 0)); return { col, pts, d, len }; });
+// the vertical map is the same one turned on its side, and larger
+const LINES = make(([x, y]) => [CX + x * u, CY + y * u]), HIGH = make(([x, y]) => [CX + y * u * 1.3, CY + x * u * 1.3]);
 const pos = (l, s) => { const v = clamp(s, 0, l.len); for (let i = 1; i < l.pts.length; i++) if (v <= l.d[i] + 0.001) { const k = (v - l.d[i - 1]) / (l.d[i] - l.d[i - 1] || 1), a = l.pts[i - 1], b = l.pts[i]; return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), i]; } const e = l.pts[l.pts.length - 1]; return [...e, l.pts.length - 1]; };
 const part = (l, a, b) => { const A = pos(l, a), B = pos(l, b), o = [[A[0], A[1]]]; for (let i = A[2]; i < B[2]; i++) o.push(l.pts[i]); o.push([B[0], B[1]]); return o; };
 const START = (i) => 0.45 + i * 0.09, ARR = (i) => 4.35 + i * 0.13;
@@ -22,8 +24,8 @@ export default {
     c.save(); c.translate(CX, CY); c.scale(z, z); c.translate(-CX, -CY);
     const town = seg(t, 0.5, 1.6) * (1 - seg(t, 6.5, 7.3));
     // a river, wiping on
-    if (town > 0) { c.save(); c.beginPath(); c.rect(-200, -200, 2400 * town, 1600); c.clip(); line(c, [[-150, 880], [420, 880], [620, 680], [1290, 680], [1560, 950], [2100, 950]], 74, "#CFE1EA"); c.restore(); }
-    LINES.forEach((l, i) => {
+    if (town > 0) { c.save(); c.beginPath(); const river = [[-150, 880], [420, 880], [620, 680], [1290, 680], [1560, 950], [2100, 950]]; if (TALL) c.rect(-200, -1100, 2400, 3300 * town); else c.rect(-200, -200, 2400 * town, 1600); c.clip(); line(c, TALL ? river.map(([x, y]) => [CX + (y - CY) * 1.3, CY + (x - CX) * 1.6]) : river, 74, "#CFE1EA"); c.restore(); }
+    (TALL ? HIGH : LINES).forEach((l, i) => {
       const g = seg(t, START(i), START(i) + 1.05, E.io), back = seg(t, 6.3 + i * 0.04, 7.15 + i * 0.04, E.in2), end = l.len * g * (1 - back); if (end < 4) return;
       line(c, part(l, 0, end), 26, l.col);
       const arr = ARR(i), hp = seg(t, arr - 0.12, arr + 0.3, E.back) * (1 - seg(t, 7.0, 7.2, E.in));

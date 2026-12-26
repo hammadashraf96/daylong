@@ -1,6 +1,6 @@
-import { W, H, CX, CY, R, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, line, at, disc } from "./kit.js";
+import { TALL, W, H, CX, CY, R, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, line, at, disc } from "./kit.js";
 const BG = "#231D4F", WARM = ["#F2A65A", "#E8875B", "#F0B97A", "#D9739A", "#F2A65A", "#7E9BE0"], DK = "#2C1B3D", OFF = "#2F2963";
-const CW = 330, CH = 330, WW = 226, WH = 236, NX = 6, NY = 3;
+const CW = 330, CH = 330, WW = 226, WH = 236, NX = 6;
 // what is going on in each window
 const life = [
   (c, t) => { rr(c, -100, 60, 200, 60, 8, DK); rr(c, -40, -8, 90, 70, 10, DK); circle(c, -52, 6 , 26, DK); c.fillStyle = DK; c.beginPath(); c.moveTo(-74, -8); c.lineTo(-68, -36); c.lineTo(-52, -18); c.lineTo(-36, -36); c.lineTo(-30, -8); c.fill(); c.strokeStyle = DK; c.lineWidth = 12; c.lineCap = "round"; c.beginPath(); c.moveTo(48, 50); c.quadraticCurveTo(92, 40, 80 + Math.sin(t * 4) * 18, -20 + Math.cos(t * 4) * 8); c.stroke(); }, // cat
@@ -10,7 +10,7 @@ const life = [
   (c) => { for (let j = 0; j < 3; j++) { rr(c, -96, -36 + j * 62, 192, 8, 3, DK); for (let i = 0; i < 8; i++) if (rnd(i, j) > 0.18) rr(c, -90 + i * 23, -36 + j * 62 - 28 - rnd(i, j + 3) * 14, 17, 30 + rnd(i, j + 3) * 14, 2, DK); } }, // books
   (c, t) => { rr(c, -80, 6, 160, 100, 12, "rgba(255,255,255,.28)"); for (let i = 0; i < 3; i++) { const x = Math.sin(t * (1 + i * 0.3) + i * 2) * 48, d = Math.cos(t * (1 + i * 0.3) + i * 2) > 0 ? 1 : -1; at(c, x, 32 + i * 24, 0, d, 1, () => { c.fillStyle = DK; c.beginPath(); c.ellipse(0, 0, 15, 8, 0, 0, TAU); c.fill(); c.beginPath(); c.moveTo(-10, 0); c.lineTo(-24, -9); c.lineTo(-24, 9); c.fill(); }); } rr(c, -90, 106, 180, 20, 4, DK); }, // fish
 ];
-const wins = []; for (let j = -NY; j <= NY; j++) for (let i = -NX; i <= NX; i++) { const id = (j + NY) * 13 + i + NX, d = Math.hypot(i, j); if (d) wins.push({ i, j, id, d, kind: (id * 5 + Math.floor(id / 13) * 2) % 6, col: WARM[(id * 7 + j + 3) % 6], on: rnd(id, 4) > 0.16, off: 3.7 + (1 - d / 6.7) * 0.9 + rnd(id, 7) * 0.75 }); }
+const block = (NY, far) => { const wins = []; for (let j = -NY; j <= NY; j++) for (let i = -NX; i <= NX; i++) { const id = (j + NY) * 13 + i + NX, d = Math.hypot(i, j); if (d) wins.push({ i, j, id, d, kind: (id * 5 + Math.floor(id / 13) * 2) % 6, col: WARM[(id * 7 + j + 3) % 6], on: rnd(id, 4) > 0.16, off: 3.7 + (1 - d / far) * 0.9 + rnd(id, 7) * 0.75 }); } return wins; }, wins = block(3, 6.7), HIGH = block(9, 10.8);
 export default {
   id: "lights", time: "23:00", hour: 23, title: "Lights out", bg: BG, ink: "#F3ECFF", poster: 2.95,
   note: "The disc is a lamp in one window of ninety-one. The camera backs away, the building goes to bed, and one person is still reading.",
@@ -20,12 +20,14 @@ export default {
     fill(c, BG);
     const z = Math.exp(keys(t, [[0.3, Math.log(4.6)], [2.35, Math.log(0.46), E.io], [5.2, Math.log(0.5), E.lin], [7.55, Math.log(4.6), E.io]])), room = seg(t, 0.35, 1.1) * (1 - seg(t, 6.75, 7.5));
     const ly = -56, lift = (y) => CY + (y - ly * 1) * z; // the lamp stays on the optical centre
+    // a vertical frame is tall enough to show the next floors at the start and end, so they fade there
+    const near = TALL ? seg(t, 0.3, 0.75) * (1 - seg(t, 7.0, 7.45)) : 1;
     at(c, CX, CY, 0, z, z, () => {
       c.translate(0, -ly);
-      for (const w of wins) { const x = w.i * CW, y = w.j * CH; if (Math.abs(x) * z > CX + 200 * z || Math.abs(y) * z > CY + 260 * z) continue; const lit = w.on ? (t < w.off ? 1 : 1 - seg(t, w.off, w.off + 0.07, E.out)) : 0;
-        rr(c, x - WW / 2, y - WH / 2, WW, WH, 10, OFF);
-        if (lit > 0) { c.save(); rr(c, x - WW / 2, y - WH / 2, WW, WH, 10); c.clip(); c.globalAlpha = lit; c.fillStyle = w.col; c.fillRect(x - WW / 2, y - WH / 2, WW, WH); c.translate(x, y); life[w.kind](c, t + w.id); c.restore(); }
-        c.globalAlpha = 1; rr(c, x - WW / 2 - 14, y + WH / 2 - 2, WW + 28, 14, 5, "#3B347A"); }
+      for (const w of TALL ? HIGH : wins) { const x = w.i * CW, y = w.j * CH; if (Math.abs(x) * z > CX + 200 * z || Math.abs(y) * z > (TALL ? 1280 : CY) + 260 * z) continue; const lit = w.on ? (t < w.off ? 1 : 1 - seg(t, w.off, w.off + 0.07, E.out)) : 0;
+        c.globalAlpha = near; rr(c, x - WW / 2, y - WH / 2, WW, WH, 10, OFF);
+        if (lit > 0) { c.save(); rr(c, x - WW / 2, y - WH / 2, WW, WH, 10); c.clip(); c.globalAlpha = lit * near; c.fillStyle = w.col; c.fillRect(x - WW / 2, y - WH / 2, WW, WH); c.translate(x, y); life[w.kind](c, t + w.id); c.restore(); }
+        c.globalAlpha = near; rr(c, x - WW / 2 - 14, y + WH / 2 - 2, WW + 28, 14, 5, "#3B347A"); }
       // the reader's window
       c.globalAlpha = room; c.save(); rr(c, -WW / 2, -WH / 2, WW, WH, 10); c.clip(); c.fillStyle = "#EE9B52"; c.fillRect(-WW / 2, -WH / 2, WW, WH); circle(c, 0, ly, 78, "#F4B062"); 
       line(c, [[0, -140], [0, ly - 18]], 3, DK); rr(c, -92, 82, 184, 50, 10, "#A8443F"); 

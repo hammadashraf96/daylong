@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="motion.css?v=1">
+<link rel="stylesheet" href="style.css?v=4"><link rel="stylesheet" href="motion.css?v=1">
 </head>
 <body class="">
 <a class="skip" href="#main">Skip to content</a>
@@ -20,7 +20,7 @@
 <main id="main" class="wrap">
 <h1>Make it yours</h1>
 <p>Pick your films, fill in your own words, pictures and sound, then save it as a video or for your website. Your files stay on this device.</p>
-<div class="cut"><div data-no-motion><canvas class="stage" width="1920" height="1080" role="img" aria-label="Preview of your version"></canvas><div class="bar"><button class="btn" type="button" data-do="play">Play</button><button class="btn line" type="button" data-do="sound" aria-pressed="false">Sound off</button><button class="btn line" type="button" id="shuffle">Shuffle</button><button class="btn line" type="button" id="share">Copy a link</button></div>
+<div class="cut"><div data-no-motion><div class="bar shape" role="group" aria-label="Shape"><button class="btn line" type="button" data-shape="wide" aria-pressed="true">Wide</button><button class="btn line" type="button" data-shape="tall" aria-pressed="false">Vertical, for Reels and TikTok</button></div><canvas class="stage" width="1920" height="1080" role="img" aria-label="Preview of your version"></canvas><div class="bar"><button class="btn" type="button" data-do="play">Play</button><button class="btn line" type="button" data-do="sound" aria-pressed="false">Sound off</button><button class="btn line" type="button" id="shuffle">Shuffle</button><button class="btn line" type="button" id="share">Copy a link</button></div>
 <form id="slots" class="slots"><fieldset><legend>Edit: <span id="which"></span></legend><p id="none" hidden>Nothing to fill in here except the disc colour. Press another film in the order to edit it.</p><div id="fields"></div></fieldset>
 <fieldset><legend>The whole video</legend><div class="grid">
 <label>Your music or voice<input name="music" type="file" accept="audio/*"></label>
@@ -34,6 +34,6 @@
 </main>
 <footer><p>Made by <a href="https://hammadashraf96.github.io">Hammad Ashraf</a> with Claude</p><p><a href="https://github.com/hammadashraf96/daylong">Source on GitHub</a></p></footer>
 <script src="motion.js?v=1" defer></script>
-<script type="module" src="cut.js?v=3"></script>
+<script type="module" src="cut.js?v=4"></script>
 </body>
 </html>

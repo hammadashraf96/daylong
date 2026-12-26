@@ -1,4 +1,4 @@
-import { CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, fill, circle, rr, at, disc } from "./kit.js";
+import { TALL, CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, fill, circle, rr, at, disc } from "./kit.js";
 const BG = "#B7A4E3", INK = "#3A1746", COFFEE = "#5B2A1C", W0 = 84;
 // letters are drawn as thick strokes, so they can sag like rope. y runs from -150 (top) to 150 (baseline)
 const arc = (x, y, r, a, b, n = 18) => Array.from({ length: n + 1 }, (_, i) => { const u = lerp(a, b, i / n); return [x + Math.cos(u) * r, y + Math.sin(u) * r]; });
@@ -20,7 +20,8 @@ export default {
     const jolt = (d) => { const a = 5.24 + d * 0.3; return t < a ? 0 : Math.exp(-(t - a) * 3.4) * Math.cos((t - a) * 24) ; };
     const buzz = t > 5.3 && t < 6.5 ? Math.sin(t * 95) * 3.2 * (1 - seg(t, 5.5, 6.5, E.lin)) : 0;
     const on = (a) => seg(t, a, a + 0.62, E.io) * (1 - seg(t, 6.25 + (a - 0.9) * 0.3, 6.85, E.io));
-    // shadow line under the word
+    // a vertical frame is narrower than the word, so the whole scene steps back a little
+    const k = TALL ? lerp(1, 0.84, out) : 1, top = TALL ? -996 : -30; c.save(); c.translate(CX, CY); c.scale(k, k); c.translate(-CX, -CY);
     // s
     at(c, CX - 500 + buzz, BASE - 150, 0, 1, 1, () => stroke(c, sag(S, slump(0.1) * 0.62, slump(0.1) * 0.9, jolt(0.25)), on(0.85), W0, INK));
     // n
@@ -30,9 +31,9 @@ export default {
     const rx = 112 * (1 + s * 0.28 + yawn * 0.34 - u * 0.12 + gulp * 0.12), ry = 112 * (1 - s * 0.42 + yawn * 0.95 + u * 0.28 - gulp * 0.12), ox = CX + 172 + buzz, oy = BASE - 38 - ry;
     if (p > 0) { if (yawn > 0.2) { c.save(); c.beginPath(); c.ellipse(ox, oy, rx, ry, 0, 0, TAU); c.clip(); c.fillStyle = "#6C2A5C"; c.fillRect(ox - 200, oy - 400, 400, 800); c.fillStyle = "#D9505F"; c.beginPath(); c.ellipse(ox, oy + ry * 0.95, rx * 0.95, ry * 0.5 * clamp(yawn), 0, 0, TAU); c.fill(); const ty = oy - ry + 30; rr(c, ox - 74, ty - 20, 70, 20 + 46 * clamp(yawn), 12, "#FFF9EE"); rr(c, ox + 4, ty - 20, 70, 20 + 46 * clamp(yawn), 12, "#FFF9EE"); c.restore(); } c.strokeStyle = INK; c.lineWidth = W0; c.lineCap = "round"; c.beginPath(); c.ellipse(ox, oy, rx, ry, 0, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(0.9999, p)); c.stroke(); }
     // the drop
-    const dp = clamp((t - 4.5) / 0.52); if (dp > 0 && dp < 1) { const hang = seg(t, 4.5, 4.68, E.out), fallp = clamp((t - 4.68) / 0.34), y = -30 + hang * 90 + fallp * fallp * (oy - 40); at(c, ox, y, 0, 1, 1 + fallp * 0.25, () => { c.fillStyle = COFFEE; c.beginPath(); c.moveTo(0, -78); c.bezierCurveTo(12, -40, 40, -18, 40, 12); c.arc(0, 12, 40, 0, Math.PI); c.bezierCurveTo(-40, -18, -12, -40, 0, -78); c.fill(); circle(c, -14, 14, 9, "#A8674F"); }); }
+    const dp = clamp((t - 4.5) / 0.52); if (dp > 0 && dp < 1) { const hang = seg(t, 4.5, 4.68, E.out), fallp = clamp((t - 4.68) / 0.34), y = top + hang * 90 + fallp * fallp * (oy - 70 - top); at(c, ox, y, 0, 1, 1 + fallp * 0.25, () => { c.fillStyle = COFFEE; c.beginPath(); c.moveTo(0, -78); c.bezierCurveTo(12, -40, 40, -18, 40, 12); c.arc(0, 12, 40, 0, Math.PI); c.bezierCurveTo(-40, -18, -12, -40, 0, -78); c.fill(); circle(c, -14, 14, 9, "#A8674F"); }); }
     // the disc
     const s1 = slump(0.05), hop = Math.max(0, jolt(0.12)) * 60, r = lerp(R, 152, out), x = lerp(CX, CX - 168 + s1 * 26, out) + buzz * out, y = lerp(CY, BASE + 4 - 152, out) - hop + s1 * out * 22;
-    return disc(c, x, y, r, 1 - s1 * out * 0.15 + hop / 400);
+    const d = disc(c, x, y, r, 1 - s1 * out * 0.15 + hop / 400); c.restore(); return d;
   },
 };
