@@ -1,5 +1,5 @@
-import { byId } from "./films/index.js?v=eb0cbd19"; import { vals, clip } from "./films/kit.js?v=eb0cbd19"; import { Player, wire, paint, still, lag } from "./player.js?v=eb0cbd19";
-import { clean, films, fill, first, fonts, loadImage, loadImages, loadMusic, parcel } from "./template.js?v=eb0cbd19"; import { timeline, clock } from "./timeline.js?v=eb0cbd19"; import { findBeats, readWords } from "./beat.js?v=eb0cbd19";
+import { byId } from "./films/index.js?v=293ac218"; import { vals, clip } from "./films/kit.js?v=293ac218"; import { Player, wire, paint, still, lag } from "./player.js?v=293ac218";
+import { clean, films, fill, first, fonts, loadImage, loadImages, loadMusic, parcel } from "./template.js?v=293ac218"; import { timeline, clock } from "./timeline.js?v=293ac218"; import { findBeats, readWords } from "./beat.js?v=293ac218";
 const $ = (s) => document.querySelector(s), MAX = 12, strip = $("#strip"), form = $("#slots"), F = form.elements, SITE = "https://hammadashraf96.github.io/daylong/";
 // a link carries the order, words and colours; pictures and sound only travel in the saved file
 const q = new URLSearchParams(location.search), read = () => { const r = { v: {} }; for (const [k, x] of q) { const [id, key] = k.split("."); if (!key) r[k] = x; else if (Object.hasOwn(byId, id)) (r.v[id] ??= {})[key] = byId[id].fields?.some((d) => d.key === key && d.type === "check") ? x === "1" : x; } r.cut = q.get("cut")?.split("."); return clean(r); };
