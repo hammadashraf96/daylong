@@ -2,7 +2,7 @@
 
 One day told in eight short films, drawn in code. Every film starts and ends on the same yellow disc. In between it is a headlight, a yolk, the noon sun, the o in a word, a station, an umbrella and a bedside lamp.
 
-**[Watch it](https://hammadashraf96.github.io/daylong/)** · [Take a film apart](https://hammadashraf96.github.io/daylong/films.html) · [Make your own](https://hammadashraf96.github.io/daylong/cut.html) · [Download the 64-second video](https://hammadashraf96.github.io/daylong/video/daylong.mp4)
+**[Watch it](https://hammadashraf96.github.io/daylong/)** · [Take a film apart](https://hammadashraf96.github.io/daylong/films.html) · [Templates](https://hammadashraf96.github.io/daylong/templates.html) · [Make your own](https://hammadashraf96.github.io/daylong/cut.html) · [Download the 64-second video](https://hammadashraf96.github.io/daylong/video/daylong.mp4)
 
 <img src="docs/screenshots/daylong.gif" alt="A second from each film: a bus, an egg, a bouncing disc, shadows spelling noon, a yawning word, a transit map, umbrellas and a building at night" width="640">
 
@@ -24,17 +24,25 @@ One day told in eight short films, drawn in code. Every film starts and ends on 
 - Sound is made in the browser from oscillators and noise. Each film has a cue list: `[time, instrument, pitch, level, length]`.
 - Plain JavaScript modules. No library, no build step.
 
-## Use the films as templates
+## Templates
 
-[Make your own](https://hammadashraf96.github.io/daylong/cut.html) has placeholders, like an After Effects template:
+[Pick one](https://hammadashraf96.github.io/daylong/templates.html), fill in the placeholders, and save a video or a file for your website. Each runs for 8 seconds, and several can go in one video.
 
-| Placeholder | Where it shows |
+| Template | What you put in |
 | --- | --- |
-| Headline, line under it, picture or logo, background | the card, which can follow any film |
-| A word of up to 4 letters or numbers | Noon |
-| A name | the side of the bus |
-| Music or voice | under the whole thing, with or without the films' own sounds |
-| Disc colour | every film |
+| [Logo reveal](films/logo.js) | logo, brand name, tagline |
+| [Big words](films/words.js) | up to four words, two colours |
+| [Photo slideshow](films/photos.js) | four photos with captions |
+| [Meet the speaker](films/speaker.js) | portrait, label, name, role |
+| [Four numbers](films/numbers.js) | heading, four numbers and what they count |
+| [Customer quote](films/quote.js) | quote, name, who they are, photo |
+| [Sale](films/sale.js) | product photo, old and new price, sticker, what to do next |
+| [Event ticket](films/ticket.js) | event, day, month, time, place |
+| [Countdown](films/count.js) | the news it counts down to |
+| [App promo](films/app.js) | screenshot, name, three features |
+| [Title card](films/card.js) | headline, line under it, picture |
+
+Every template also takes a background colour, a disc colour, and your music or voice. In the eight films you can change the word in [Noon](films/noon.js) and the name on the side of the [bus](films/bus.js).
 
 **Save as video** records 1080p at 30 frames a second in real time: MP4 where the browser can write H.264, WebM otherwise. **Save for a website** gives one HTML file to put in an `<iframe>`; it loads the player from this site. Open that file in the editor to carry on. Pictures and sound are never uploaded.
 
@@ -51,6 +59,10 @@ python3 -m http.server 8090   # then open http://localhost:8090
 2. Write `draw(c, t)`. At `t = 0` and `t = 8` it must show only `disc(c, CX, CY, R)` on the `bg` colour. Return the disc's `{ x, y, r }`, which is what "Show the disc's path" draws.
 3. Add it to `films/index.js`, and to the list in `tools/pages.py`, then run `python3 tools/pages.py`.
 
+## Add a template
+
+Same as a film, plus `fields`: the placeholders the editor shows. Each is `{ key, type, label, max, value, at }`, where `type` is `text`, `word`, `image`, `color` or `check`, and `at` is the second at which it can be seen. Read them in `draw` from `vals.<id>.<key>`. Add it to `TEMPLATES` in `films/index.js`, to `T` in `tools/pages.py` and to the `--posters` list in `tools/render.mjs`. Do not rename an `id` or `key` later: files people have saved use them.
+
 ## Tools
 
 These need Node 20 or newer, `npm i playwright-core`, ffmpeg, and Chrome (`CHROME=/path/to/chrome`).
@@ -60,9 +72,10 @@ These need Node 20 or newer, `npm i playwright-core`, ffmpeg, and Chrome (`CHROM
 | `node tools/sheet.mjs <dir>` | A 24-frame contact sheet per film, and a check that first and last frames match |
 | `node tools/test.mjs <dir>` | Opens every page at desktop and phone size and uses the controls |
 | `node tools/render.mjs [film ...]` | Writes the 1080p60 videos with motion blur and sound, and the posters |
+| `node tools/render.mjs --posters` | Writes only the stills for the templates |
 
 ## Credits
 
 Made by [Hammad Ashraf](https://hammadashraf96.github.io) with Claude. [Prompt Motion](https://prompt-motion.com/), [60fps](https://60fps.design), [Design Spells](https://www.designspells.com) and [MotionSites](https://motionsites.ai) were studied as references. Nothing from them is used here.
 
-Code: MIT. Typeface: Familjen Grotesk, [SIL Open Font License](fonts/OFL.txt).
+Code: MIT. Typefaces: [Familjen Grotesk](fonts/OFL.txt), [Big Shoulders Display](fonts/OFL-big-shoulders.txt) and [Young Serif](fonts/OFL-young-serif.txt), SIL Open Font License. The kinds of template came from the categories on [VideoHive](https://videohive.net/); no template there was copied.

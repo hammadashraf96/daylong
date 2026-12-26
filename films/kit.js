@@ -2,8 +2,8 @@
 // scrubbed, looped, cut together and rendered to video from the same code.
 export const W = 1920, H = 1080, CX = 960, CY = 540, R = 90, DUR = 8;
 export let YELLOW = "#FFC83D";
-// what a customer can change. Films read these while drawing; template.js fills them in.
-export const slots = { head: "", sub: "", word: "NOON", sign: "", bg: "#17262E", image: null, fit: false };
+// What a customer can change, by film id. Films read this while drawing; index.js sets the starting values from each film's `fields`.
+export const vals = {};
 export const setDisc = (hex) => { YELLOW = hex; };
 export const TAU = Math.PI * 2;
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -44,7 +44,25 @@ export const rr = (c, x, y, w, h, r, col) => {
 };
 export const line = (c, pts, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = "round"; c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke(); };
 export const at = (c, x, y, rot, sx, sy, f) => { c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(sx, sy); f(); c.restore(); };
-// one line of text, made smaller if it would run past the width
-export const fitText = (c, s, x, y, width, size, col, align = "center") => { const f = (n) => `700 ${n}px "Familjen Grotesk", ui-sans-serif, system-ui, sans-serif`; c.font = f(size); const w = c.measureText(s).width; if (w > width) c.font = f((size * width) / w); c.fillStyle = col; c.textAlign = align; c.textBaseline = "middle"; c.fillText(s, x, y); };
+// white or near-black, whichever has more contrast on this colour
+export const inkOn = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }), l = r * 0.2126 + g * 0.7152 + b * 0.0722; return 1.05 / (l + 0.05) > (l + 0.05) / 0.0686 ? "#FFFFFF" : "#17262E"; };
+const FONT = { sans: [700, '"Familjen Grotesk"'], big: [800, '"Big Shoulders Display"'], serif: [400, '"Young Serif"'] }, setFont = (c, n, f) => { c.font = `${FONT[f][0]} ${n}px ${FONT[f][1]}, ${f === "serif" ? "ui-serif, serif" : "ui-sans-serif, system-ui, sans-serif"}`; };
+// one line of text, made smaller if it would run past the width. Returns the width and size it used.
+export const measure = (c, s, width, size, font = "sans") => { setFont(c, size, font); const w = c.measureText(s).width, k = w > width ? width / w : 1; if (k < 1) setFont(c, size * k, font); return { w: w * k, size: size * k }; };
+export const fitText = (c, s, x, y, width, size, col, align = "center", font) => { const m = measure(c, s, width, size, font); c.fillStyle = col; c.textAlign = align; c.textBaseline = "middle"; c.fillText(s, x, y); return m; };
+// the same, rising out of its own line (up 0 to 1) and dropping back (out 0 to 1)
+export const rise = (c, s, x, y, width, size, up, out, col, align, font) => { if (!s || up <= 0 || out >= 1) return; c.save(); c.beginPath(); c.rect(-W, y - size * 0.62, W * 3, size * 1.24); c.clip(); fitText(c, s, x, y + (1 - up + out) * size * 1.3, width, size, col, align, font); c.restore(); };
+// a paragraph in a box: wraps, shrinks until it fits, and shows the first `n` words (a fraction fades the next one in)
+export const para = (c, s, x, y, width, height, size, col, { font = "sans", align = "left", n = 1e9 } = {}) => {
+  const words = s.split(/\s+/).filter(Boolean); let rows, sp; for (; ; size *= 0.94) { setFont(c, size, font); sp = c.measureText(" ").width; rows = [{ w: -sp, words: [] }]; for (const w of words) { const m = c.measureText(w).width; let r = rows[rows.length - 1]; if (r.words.length && r.w + sp + m > width) rows.push((r = { w: -sp, words: [] })); r.words.push([w, r.w + sp]); r.w += sp + m; } if (size < 14 || (rows.length * size * 1.2 <= height && rows.every((r) => r.w <= width))) break; }
+  c.fillStyle = col; c.textAlign = "left"; c.textBaseline = "middle"; const top = y - ((rows.length - 1) * size * 1.2) / 2, a = c.globalAlpha; let i = 0; rows.forEach((r, k) => r.words.forEach(([w, dx]) => { const p = clamp(n - i++); if (p <= 0) return; c.globalAlpha = a * p; c.fillText(w, x + dx - (align === "center" ? r.w / 2 : 0), top + k * size * 1.2 + (1 - E.out(p)) * size * 0.35); })); c.globalAlpha = a; return { rows: rows.length, size };
+};
+// the customer's picture, filling a box or shown whole; until there is one, a small landscape stands in
+export const pic = (c, im, x, y, w, h, fit = false) => {
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+  if (im) { const k = (fit ? Math.min : Math.max)(w / im.width, h / im.height); c.drawImage(im, x + (w - im.width * k) / 2, y + (h - im.height * k) / 2, im.width * k, im.height * k); }
+  else { const s = Math.min(w, h); c.fillStyle = "#BFD3DC"; c.fillRect(x, y, w, h); circle(c, x + w * 0.7, y + h * 0.3, s * 0.11, "#F4F7F5"); for (const [px, r, col] of [[0.18, 0.62, "#86A6B2"], [0.86, 0.74, "#6D919F"], [0.46, 0.5, "#577C8B"]]) { c.fillStyle = col; c.beginPath(); c.moveTo(x + w * px - w * r, y + h); c.lineTo(x + w * px, y + h * (1.06 - r * 0.8)); c.lineTo(x + w * px + w * r, y + h); c.fill(); } }
+  c.restore();
+};
 // the disc: stretch > 1 is tall, < 1 is squashed; volume is kept
 export const disc = (c, x, y, r, stretch = 1, rot = 0) => { at(c, x, y, rot, 1 / stretch, stretch, () => circle(c, 0, 0, r, YELLOW)); return { x, y, r }; };
