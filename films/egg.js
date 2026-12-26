@@ -1,4 +1,4 @@
-import { CX, CY, R, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, at, disc } from "./kit.js";
+import { CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, at, disc } from "./kit.js";
 const BG = "#A9D3DF", PAN = "#24313A", PAN2 = "#33434E", WHITE = "#FFFDF6", CRUST = "#C98544", BREAD = "#F0C98A", PLATE = "#F4F7F5";
 // a soft-edged egg white: a closed curve whose radius wanders with angle and time
 const white = (c, r, t, col, jig = 1) => { c.fillStyle = col; c.beginPath(); const n = 72, P = []; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, w = 1 + 0.11 * Math.sin(a * 3 + 0.6) + 0.07 * Math.sin(a * 5 + 2 + Math.sin(t * 3) * 0.3) + 0.016 * jig * Math.sin(a * 11 + t * 17); P.push([Math.cos(a) * r * w, Math.sin(a) * r * w]); } P.forEach((p, i) => { const q = P[(i + 1) % n], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; i ? c.quadraticCurveTo(p[0], p[1], m[0], m[1]) : c.moveTo(m[0], m[1]); }); const p = P[0], q = P[1]; c.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); c.fill(); };
@@ -32,7 +32,7 @@ export default {
     }
     const beat = 1 + 0.05 * ring(t, 0.95, 2, 4) + 0.06 * jelly + ring(t, 7.28, 3, 7) * 0.12;
     if (under) return { x, y, r: R * z };
-    at(c, x, y, toss < 1 ? toss * 0.5 : 0, sx, sy, () => { circle(c, 0, 0, R * beat, "#FFC83D"); const g = grow * (1 - gone); if (g > 0) { c.globalAlpha = 0.85 * clamp(g); at(c, -34, -34, -0.7, 1, 0.55, () => circle(c, 0, 0, 17, "#FFF3CF")); c.globalAlpha = 1; } });
+    at(c, x, y, toss < 1 ? toss * 0.5 : 0, sx, sy, () => { circle(c, 0, 0, R * beat, YELLOW); const g = grow * (1 - gone); if (g > 0) { c.globalAlpha = 0.85 * clamp(g); at(c, -34, -34, -0.7, 1, 0.55, () => circle(c, 0, 0, 17, "#FFF3CF")); c.globalAlpha = 1; } });
     return { x, y, r: R * z };
   },
 };

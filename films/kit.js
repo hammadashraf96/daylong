@@ -1,7 +1,10 @@
 // Small motion kit. Every film is a pure function of time on a 1920 x 1080 canvas, so it can be
 // scrubbed, looped, cut together and rendered to video from the same code.
 export const W = 1920, H = 1080, CX = 960, CY = 540, R = 90, DUR = 8;
-export const YELLOW = "#FFC83D";
+export let YELLOW = "#FFC83D";
+// what a customer can change. Films read these while drawing; template.js fills them in.
+export const slots = { head: "", sub: "", word: "NOON", sign: "", bg: "#17262E", image: null, fit: false };
+export const setDisc = (hex) => { YELLOW = hex; };
 export const TAU = Math.PI * 2;
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, p) => a + (b - a) * p;
@@ -41,5 +44,7 @@ export const rr = (c, x, y, w, h, r, col) => {
 };
 export const line = (c, pts, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = "round"; c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke(); };
 export const at = (c, x, y, rot, sx, sy, f) => { c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(sx, sy); f(); c.restore(); };
+// one line of text, made smaller if it would run past the width
+export const fitText = (c, s, x, y, width, size, col, align = "center") => { const f = (n) => `700 ${n}px "Familjen Grotesk", ui-sans-serif, system-ui, sans-serif`; c.font = f(size); const w = c.measureText(s).width; if (w > width) c.font = f((size * width) / w); c.fillStyle = col; c.textAlign = align; c.textBaseline = "middle"; c.fillText(s, x, y); };
 // the disc: stretch > 1 is tall, < 1 is squashed; volume is kept
 export const disc = (c, x, y, r, stretch = 1, rot = 0) => { at(c, x, y, rot, 1 / stretch, stretch, () => circle(c, 0, 0, r, YELLOW)); return { x, y, r }; };
