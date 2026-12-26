@@ -1,4 +1,4 @@
-import { TALL, CX, CY, vals, R, YELLOW, E, TAU, clamp, lerp, seg, fill, rr, inkOn, rise, para, pic } from "./kit.js?v=49fd2fcf";
+import { TALL, CX, CY, vals, R, YELLOW, E, TAU, clamp, lerp, seg, fill, rr, inkOn, rise, para, pic } from "./kit.js?v=2e48c5f3";
 export default {
   id: "quote", title: "Customer quote", poster: 4.4,
   note: "The disc stretches into a speech bubble and the words arrive as if someone is saying them.",

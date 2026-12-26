@@ -1,4 +1,4 @@
-import { TALL, CX, CY, R, YELLOW, vals, song, clip, E, TAU, clamp, lerp, seg, mix, fill, rr, circle, line, inkOn, measure, fitText, pic, disc } from "./kit.js?v=49fd2fcf";
+import { TALL, CX, CY, R, YELLOW, vals, song, clip, E, TAU, clamp, lerp, seg, mix, fill, rr, circle, line, inkOn, measure, fitText, pic, disc } from "./kit.js?v=2e48c5f3";
 // Photos change on the beats of the customer's song. Without a song it plays its own drum loop.
 // Several of these in a row are one long film: `song.at` is how far this one starts into the run, `song.len` how long the run is.
 const CLOSE = 0.85, HOW = ["punch", "right", "bands", "up", "hole", "left"];

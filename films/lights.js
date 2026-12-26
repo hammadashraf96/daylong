@@ -1,4 +1,4 @@
-import { TALL, W, H, CX, CY, R, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, line, at, disc } from "./kit.js?v=49fd2fcf";
+import { TALL, W, H, CX, CY, R, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, line, at, disc } from "./kit.js?v=2e48c5f3";
 const BG = "#231D4F", WARM = ["#F2A65A", "#E8875B", "#F0B97A", "#D9739A", "#F2A65A", "#7E9BE0"], DK = "#2C1B3D", OFF = "#2F2963";
 const CW = 330, CH = 330, WW = 226, WH = 236, NX = 6;
 // what is going on in each window

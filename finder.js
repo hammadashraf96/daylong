@@ -1,5 +1,5 @@
 // The beat finder page: pick a song, see and hear its beats, correct them, take them away or put photos on them.
-import { findBeats, peaks } from "./beat.js?v=49fd2fcf"; import { play } from "./films/sound.js?v=49fd2fcf"; import { circle, rr, line, clamp, inkOn } from "./films/kit.js?v=49fd2fcf"; import { loadMusic, parcel } from "./template.js?v=49fd2fcf"; import { paint, still, lag } from "./player.js?v=49fd2fcf";
+import { findBeats, peaks } from "./beat.js?v=2e48c5f3"; import { play } from "./films/sound.js?v=2e48c5f3"; import { circle, rr, line, clamp, inkOn } from "./films/kit.js?v=2e48c5f3"; import { loadMusic, parcel } from "./template.js?v=2e48c5f3"; import { paint, still, lag } from "./player.js?v=2e48c5f3";
 const $ = (s) => document.querySelector(s), c = $("canvas"), g = c.getContext("2d"), BG = "#123C3A", INK = inkOn(BG), SPAN = 6; paint({ bg: BG, ink: INK });
 let song = null, name = "", wave = [], beats = [], taps = [], late = 0, t = 0, ac = null, src = null, zero = 0, next = 0, raw = null, wake = null, raf = 0, load = 0, later = 0; const say = (m) => { $("#msg").textContent = m; };
 const at = (x) => { let a = 0, z = beats.length; while (a < z) { const m = (a + z) >> 1; if (beats[m][0] <= x) a = m + 1; else z = m; } return a - 1; };
