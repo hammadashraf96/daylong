@@ -30,6 +30,7 @@ One day told in eight short films, drawn in code. Every film starts and ends on 
 
 | Template | What you put in |
 | --- | --- |
+| [Photos on the beat](films/beats.js) | up to eight photos and a song: the photos change on its beats; a title, or words timed to the sound |
 | [Logo reveal](films/logo.js) | logo, brand name, tagline |
 | [Big words](films/words.js) | up to four words, two colours |
 | [Photo slideshow](films/photos.js) | four photos with captions |
@@ -45,6 +46,19 @@ One day told in eight short films, drawn in code. Every film starts and ends on 
 Every template also takes a background colour, a disc colour, and your music or voice. In the eight films you can change the word in [Noon](films/noon.js) and the name on the side of the [bus](films/bus.js).
 
 **Save as video** records 1080p at 30 frames a second in real time: MP4 where the browser can write H.264, WebM otherwise. **Save for a website** gives one HTML file to put in an `<iframe>`; it loads the player from this site. Open that file in the editor to carry on. Pictures and sound are never uploaded.
+
+## Beats
+
+The [beat finder](https://hammadashraf96.github.io/daylong/beats.html) takes a song from your device, marks every beat, and lets you check them by ear, tap to correct them, and download times and frame numbers. The song is not uploaded. [Photos on the beat](films/beats.js) uses the same code ([beat.js](beat.js)). Put that template in several times in a row for a longer video.
+
+It works best on music with a clear, steady beat. On songs with a loose or very fast one it can settle on half, double or another speed: tap along to fix it. Only the first 10 minutes are read.
+
+To show words as they are said or sung, make a file with [WhisperX](https://github.com/m-bain/whisperX) on your computer and add it in the editor under "Words in time with the sound" (`.srt` and `.vtt` work too):
+
+```sh
+pip install whisperx
+whisperx song.mp3 --model small --output_format json
+```
 
 ## Run it
 
@@ -74,11 +88,12 @@ These need Node 20 or newer, `npm i playwright-core`, ffmpeg, and Chrome (`CHROM
 | `node tools/sheet.mjs <dir>` | A 24-frame contact sheet per film, and a check that first and last frames match |
 | `node tools/test.mjs <dir>` | Opens every page at desktop and phone size and uses the controls |
 | `SAFARI=1 node tools/test.mjs <dir>` | The same in WebKit, the engine Safari uses (`WEBKIT=/path` if needed). Recording is not in that build |
+| `node tools/still.mjs [film ...]` | Draws every frame and lists where a film stops moving (`TALL=1` for vertical) |
 | `node tools/render.mjs [film ...]` | Writes the 1080p60 videos with motion blur and sound, and the posters |
 | `node tools/render.mjs --posters` | Writes only the stills for the templates |
 
 ## Credits
 
-Made by [Hammad Ashraf](https://hammadashraf96.github.io) with Claude. [Prompt Motion](https://prompt-motion.com/), [60fps](https://60fps.design), [Design Spells](https://www.designspells.com) and [MotionSites](https://motionsites.ai) were studied as references. Nothing from them is used here.
+Made by [Hammad Ashraf](https://hammadashraf96.github.io) with Claude. [Prompt Motion](https://prompt-motion.com/), [60fps](https://60fps.design), [Design Spells](https://www.designspells.com) and [MotionSites](https://motionsites.ai) were studied as references. Nothing from them is used here. The rule that a finished layout should keep moving came from [motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing), checking motion by measuring frames from [reanimate](https://github.com/NiazMorshed2007/reanimate), and tapping along to mark beats from [frempo](https://github.com/couplandjosh92/frempo). No code from them is used.
 
 Code: MIT. Typefaces: [Familjen Grotesk](fonts/OFL.txt), [Big Shoulders Display](fonts/OFL-big-shoulders.txt) and [Young Serif](fonts/OFL-young-serif.txt), SIL Open Font License. The kinds of template came from the categories on [VideoHive](https://videohive.net/); no template there was copied.

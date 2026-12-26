@@ -1,4 +1,4 @@
-import { TALL, W, H, CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, at } from "./kit.js?v=77aee419";
+import { TALL, W, H, CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, at } from "./kit.js?v=d758a2c9";
 const BG = "#3D4F6E", WET = "#4A5E80", COLS = ["#E4573D", "#7FC4B8", "#F3A9B4", "#2B3650", "#5B7FC7", "#EFE8DA", "#8C5AA8", "#2F8F74"];
 const shade = { "#FFC83D": ["#F2B21F", "#FFD96F"], "#E4573D": ["#CC4630", "#EE7A63"] };
 // an umbrella from above: eight panels, scalloped edge. open 0 = plain circle, 1 = full canopy

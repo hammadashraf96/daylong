@@ -1,6 +1,6 @@
 // Plays a list of films back to back on a canvas, with live sound. Time is one number, so seeking is free.
-import { TALL, VIEW, look, DUR, YELLOW, TAU } from "./films/kit.js?v=77aee419";
-import { play as playCues } from "./films/sound.js?v=77aee419";
+import { TALL, VIEW, song, look, DUR, YELLOW, TAU } from "./films/kit.js?v=d758a2c9";
+import { play as playCues } from "./films/sound.js?v=d758a2c9";
 export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const paint = (f) => { const r = document.documentElement.style; r.setProperty("--bg", f.bg); r.setProperty("--ink", f.ink); document.querySelector('meta[name="theme-color"]')?.setAttribute("content", f.bg); };
 export class Player extends EventTarget {
@@ -19,6 +19,7 @@ export class Player extends EventTarget {
   say(n) { this.dispatchEvent(new Event(n)); }
   draw() {
     const f = this.film; if (!f) return; const g = this.g, k = this.canvas.width / VIEW.w, t = this.t - this.index * DUR;
+    if (f.joins) { let a = this.index, z = a; while (this.list[a - 1] === f) a--; while (this.list[z + 1] === f) z++; song.start = a * DUR; song.at = (this.index - a) * DUR; song.len = (z - a + 1) * DUR; }
     look(g, k); const d = f.draw(g, t);
     if (this.workings) this.drawWorkings(f, t, d);
     if (this.cur !== this.index) { this.cur = this.index; this.say("film"); this.cue(); }
@@ -35,7 +36,7 @@ export class Player extends EventTarget {
   }
   tick = (now) => {
     if (!this.playing) return; const dt = Math.max(0, Math.min(0.1, (now - this.last) / 1000)); /* the first frame can be stamped before play() was called */ this.last = now;
-    if (this.seen || this.sound) { let n = this.t + dt * this.speed, wrap = false; if (n >= this.length) { if (!this.loop) { this.t = this.length - 1e-4; this.draw(); this.pause(); return; } n -= this.length; this.cur = -1; wrap = true; } this.t = n; this.draw(); if (wrap) this.tune(); }
+    if (this.seen || this.sound) { let n = this.song && this.speed === 1 && this.ac.state === "running" ? Math.max(this.t, this.ac.currentTime - this.zero) : this.t + dt * this.speed, /* with a song, its clock leads: the picture may drop frames but never drifts off the beat */ wrap = false; if (n >= this.length) { if (!this.loop) { this.t = this.length - 1e-4; this.draw(); this.pause(); return; } n -= this.length; this.cur = -1; wrap = true; } this.t = n; this.draw(); if (wrap) this.tune(); }
     requestAnimationFrame(this.tick);
   };
   play() { if (this.playing) return; if (!this.loop && this.t >= this.length - 0.01) this.t = 0; if (this.sound && this.ac.state !== "running") this.ac.resume().catch(() => {}); /* iPhones stop the sound after a call or a locked screen */ this.playing = true; this.last = performance.now(); this.cue(); this.tune(); this.say("state"); requestAnimationFrame(this.tick); }
@@ -46,7 +47,7 @@ export class Player extends EventTarget {
   cue() { this.hush(); if (!this.sound || !this.playing || this.speed !== 1 || !this.fx) return; const off = this.t - this.index * DUR; this.bus = this.ac.createGain(); this.bus.gain.value = 0.8; this.bus.connect(this.out ?? this.ac.destination); playCues(this.ac, this.bus, this.film.cues, this.ac.currentTime - off + 0.02, off); }
   async setSound(on) { this.sound = on; if (on) { if (navigator.audioSession) navigator.audioSession.type = "playback"; /* or an iPhone on silent plays nothing */ this.ac ??= new AudioContext(); await this.ac.resume(); } this.cue(); this.tune(); this.say("state"); }
   // the customer's own track runs under the whole cut, from the matching point
-  tune() { this.song?.stop(); this.song = null; if (!this.music || !this.sound || !this.playing) return; const s = this.ac.createBufferSource(), g = this.ac.createGain(); g.gain.value = 0.7; s.buffer = this.music; s.loop = true; s.connect(g).connect(this.out ?? this.ac.destination); s.start(0, this.t % this.music.duration); this.song = s; }
+  tune() { this.song?.stop(); this.song = null; if (!this.music || !this.sound || !this.playing) return; const s = this.ac.createBufferSource(), g = this.ac.createGain(); g.gain.value = 0.7; s.buffer = this.music; s.loop = true; s.connect(g).connect(this.out ?? this.ac.destination); s.start(0, (song.from + this.t) % this.music.duration); this.zero = this.ac.currentTime - this.t; this.song = s; }
 }
 // buttons that every page's player shares
 export const wire = (p, root = document) => {

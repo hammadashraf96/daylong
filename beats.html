@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beat finder | Daylong</title>
+<meta name="description" content="Find the beats in any song in your browser. See them, hear them, tap to correct them, and get the times and frame numbers.">
+<meta name="author" content="Hammad Ashraf">
+<meta name="theme-color" content="#231D4F">
+<link rel="canonical" href="https://hammadashraf96.github.io/daylong/beats.html">
+<meta property="og:type" content="website"><meta property="og:url" content="https://hammadashraf96.github.io/daylong/beats.html"><meta property="og:title" content="Beat finder | Daylong"><meta property="og:description" content="Find the beats in any song in your browser. See them, hear them, tap to correct them, and get the times and frame numbers."><meta property="og:image" content="https://hammadashraf96.github.io/daylong/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=d758a2c9"><link rel="stylesheet" href="motion.css?v=d758a2c9">
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="index.html">Daylong</a><nav aria-label="Pages"><a href="index.html">Watch</a><a href="films.html">Films</a><a href="templates.html">Templates</a><a href="cut.html">Make your own</a><a href="beats.html" aria-current="page">Beat finder</a><a href="about.html">About</a></nav></header>
+<main id="main" class="wrap">
+<h1>Find the beat in any song</h1>
+<p>Pick a song from this device. You get its speed and the time of every beat, to cut a video to. The song is not uploaded.</p>
+<div class="finder" data-no-motion><label class="btn file">Choose a song<input id="song" type="file" accept="audio/*,video/mp4"></label><p id="msg" role="status"></p>
+<canvas role="img" aria-label="The song moving past, with a line on every beat and a disc that lands on each one"></canvas>
+<div class="scrub"><input id="time" type="range" min="0" max="1" step="0.01" value="0" aria-label="Time in the song" data-song disabled><output id="now">0:00.0</output></div>
+<div class="bar"><button class="btn" type="button" id="play" data-song disabled>Play</button><button class="btn line" type="button" id="tap" data-song disabled>Tap the beat</button><button class="btn line" type="button" id="half" data-song disabled>Half as many</button><button class="btn line" type="button" id="double" data-song disabled>Twice as many</button><label class="tick"><input id="click" type="checkbox" checked> Click on each beat</label></div>
+<div class="found"><p><b id="bpm">0</b> beats a minute</p><p id="count">Pick a song to start</p></div>
+<h2>Use the beats</h2><div class="bar"><button class="btn" type="button" id="use" data-song disabled>Put photos on this song</button><label class="rate">Frames a second <select id="fps"><option>24</option><option>25</option><option selected>30</option><option>50</option><option>60</option></select></label><button class="btn line" type="button" id="csv" data-song disabled>Download the beats</button><button class="btn line" type="button" id="copy" data-song disabled>Copy frame numbers</button></div>
+<p class="how">Putting photos on the song starts the video where the song is now. The download is a table of times and frame numbers that opens in any spreadsheet, for placing markers in After Effects, Premiere or another editor.</p></div>
+</main>
+<footer><p>Made by <a href="https://hammadashraf96.github.io">Hammad Ashraf</a> with Claude</p><p><a href="https://github.com/hammadashraf96/daylong">Source on GitHub</a></p></footer>
+<script src="motion.js?v=d758a2c9" defer></script>
+<script type="module" src="finder.js?v=d758a2c9"></script>
+</body>
+</html>
