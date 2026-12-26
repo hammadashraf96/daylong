@@ -1,6 +1,6 @@
 // Plays a list of films back to back on a canvas, with live sound. Time is one number, so seeking is free.
-import { matched, need } from "./films/beats.js?v=2e48c5f3"; import { TALL, VIEW, song, clip, vals, look, DUR, YELLOW, TAU } from "./films/kit.js?v=2e48c5f3";
-import { play as playCues } from "./films/sound.js?v=2e48c5f3";
+import { matched, need } from "./films/beats.js?v=57a4fef2"; import { TALL, VIEW, song, clip, vals, look, DUR, YELLOW, TAU } from "./films/kit.js?v=57a4fef2";
+import { play as playCues } from "./films/sound.js?v=57a4fef2";
 export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const paint = (f) => { const r = document.documentElement.style; r.setProperty("--bg", f.bg); r.setProperty("--ink", f.ink); document.querySelector('meta[name="theme-color"]')?.setAttribute("content", f.bg); };
 // how long sound takes to reach the ear: about a fifth of a second on wireless headphones. Capped, in case a device reports nonsense.
