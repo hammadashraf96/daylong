@@ -1,4 +1,4 @@
-import { TALL, vals, fitText, W, CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, line, at, disc } from "./kit.js?v=293ac218";
+import { TALL, vals, fitText, W, CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, line, at, disc } from "./kit.js?v=2901f01a";
 const BG = "#12363D", FAR = "#1B4850", MID = "#0C282E", ROAD = "#081D22", BODY = "#E4573D", GLASS = "#F6E3B4", DARK = "#0A2127";
 const GY = 850; // road line
 // how far the street has rolled by time t (the bus holds the middle of the frame)

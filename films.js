@@ -1,4 +1,4 @@
-import { FILMS, byId } from "./films/index.js?v=293ac218"; import { Player, wire, paint, still } from "./player.js?v=293ac218";
+import { FILMS, byId } from "./films/index.js?v=2901f01a"; import { Player, wire, paint, still } from "./player.js?v=2901f01a";
 const $ = (s) => document.querySelector(s), r = $("input[type=range]"), o = $("output"), B = [...document.querySelectorAll(".pick button")];
 const p = new Player($("canvas"), [FILMS.find((f) => f.id === location.hash.slice(1)) || FILMS[0]]);
 p.addEventListener("film", () => { const f = p.film; paint(f); $("#f-time").textContent = f.time; $("#f-title").textContent = f.title; $("#f-note").textContent = f.note; $("#f-brief").textContent = f.brief; $("#f-mp4").href = `video/${f.id}.mp4`; $("#f-src").href = `https://github.com/hammadashraf96/daylong/blob/main/films/${f.id}.js`; B.forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === f.id)); });
