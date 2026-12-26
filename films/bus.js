@@ -1,4 +1,4 @@
-import { slots, fitText, W, CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, line, at, disc } from "./kit.js";
+import { vals, fitText, W, CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, line, at, disc } from "./kit.js";
 const BG = "#12363D", FAR = "#1B4850", MID = "#0C282E", ROAD = "#081D22", BODY = "#E4573D", GLASS = "#F6E3B4", DARK = "#0A2127";
 const GY = 850; // road line
 // how far the street has rolled by time t (the bus holds the middle of the frame)
@@ -7,6 +7,8 @@ export default {
   id: "bus", time: "05:00", hour: 5, title: "First bus", bg: BG, ink: "#F3EBD6", poster: 4.75,
   note: "The disc is a headlight. The bus grows backwards out of it, brakes for one person, and leaves.",
   brief: "Make an 8-second looping film called First bus. Flat side view, dark blue-green street before dawn, one red bus. Open on a yellow disc in the centre of the frame. It shrinks and drops to become the headlight; the bus body stretches out backwards from it and its windows light up one at a time. The street rolls past in three layers at different speeds. The bus brakes: the body leans forward past its stop, then settles back. One person hops on and the bus dips on its springs. It leaves with a small lean backwards first. The camera stays with the headlight, which grows back into the opening disc.",
+  // plain: what the film shows when it is not being used as a template
+  fields: [{ key: "sign", type: "text", label: "Name on the side of the bus", max: 30, value: "Your name here", plain: "" }],
   cues: [[0.35, "whoosh", 200, 0.3], ...[0, 1, 2, 3, 4, 5].map((i) => [1.25 + i * 0.09, "pluck", [262, 294, 330, 392, 440, 523][i], 0.35]), [1.2, "hum", 62, 0.5, 2.5], [3.45, "hiss", 3000, 0.25], [3.9, "hiss", 1800, 0.18], [4.35, "pluck", 392, 0.4], [4.62, "thud", 90, 0.5], [4.78, "pluck", 523, 0.4], [5.35, "hiss", 1800, 0.15], [5.6, "hum", 70, 0.55, 1.8], [7.35, "bell", 523, 0.35]],
   draw(c, t) {
     const s = roll(t), show = seg(t, 0.35, 1.3, E.out) * (1 - seg(t, 7.0, 7.5, E.in2));
@@ -36,7 +38,7 @@ export default {
         c.translate(-(nose - 480), -(GY - 40)); c.translate(0, dip);
         rr(c, x0, top, len, 370, 44, BODY); rr(c, x0, 700, len, 16, 0, "#B93F2B");
         rr(c, x0 + 36, top + 20, Math.max(0, len - 200), 16, 8, "#C94A33");
-        if (slots.sign && k > 0.6) fitText(c, slots.sign, x0 + 44, 663, 670 * k, 52, "#FFF3DC", "left");
+        if (vals.bus.sign && k > 0.6) fitText(c, vals.bus.sign, x0 + 44, 663, 670 * k, 52, "#FFF3DC", "left");
         // windows light one by one, back to front; a head in some
         for (let i = 0; i < 5; i++) { const wx = x0 + 44 * k + i * 140 * k, on = seg(t, 1.25 + i * 0.09, 1.45 + i * 0.09, E.out); rr(c, wx, 486, 120 * k, 140, 16, DARK);
           c.save(); rr(c, wx, 486, 120 * k, 140, 16); c.clip(); c.globalAlpha = on; c.fillStyle = GLASS; c.fillRect(wx, 486, 130, 140); c.globalAlpha = 1;
