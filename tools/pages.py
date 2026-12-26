@@ -92,7 +92,7 @@ page("cut.html","Make your own | Daylong","Fill the templates with your words, p
 <p class="how">Select a picture to choose its effect. The first one <span id="opens">always opens from the ball</span>. Flashes are kept at least 1.4 seconds apart, because faster ones can make people ill.</p></div></section>
 <form id="slots" class="slots"><fieldset><legend>Edit: <span id="which"></span></legend><p id="none" hidden>Nothing to fill in here except the disc colour. Press another film in the order to edit it.</p><div id="fields"></div></fieldset>
 <fieldset><legend>The whole video</legend><div class="grid">
-<label>Your music or voice<input name="music" type="file" accept="audio/*"></label>
+<label>Your music or voice<input name="music" type="file" accept="audio/*,.opus,.ogg"></label>
 <label>The disc, in every film<input name="disc" type="color"></label>
 <label class="tick"><input name="fx" type="checkbox"> Keep the films' own sounds</label>
 <button class="btn line" type="button" id="nomusic" hidden>Remove music</button></div>
@@ -104,7 +104,7 @@ page("cut.html","Make your own | Daylong","Fill the templates with your words, p
 <div id="how" hidden><p>Upload the file next to your page, then paste this where the film should go:</p><pre><code id="code"></code></pre><button class="btn line" type="button" id="copycode">Copy the code</button></div></div><h2>Add a template</h2><div class="bank">{bank(T)}</div><h2>Add one of the eight films</h2><div class="bank">{bank((k,n) for k,t,n in F)}</div></div></div>''','<script type="module" src="cut.js?v=VERSION"></script>')
 page("beats.html","Beat finder | Daylong","Find the beats in any song in your browser. See them, hear them, tap to correct them, and get the times and frame numbers.",f'''<h1>Find the beat in any song</h1>
 <p>Pick a song from this device. You get its speed and the time of every beat, to cut a video to. The song is not uploaded.</p>
-<div class="finder" data-no-motion><label class="btn file">Choose a song<input id="song" type="file" accept="audio/*,video/mp4"></label><p id="msg" role="status"></p>
+<div class="finder" data-no-motion><label class="btn file">Choose a song<input id="song" type="file" accept="audio/*,.opus,.ogg,video/mp4"></label><p id="msg" role="status"></p>
 <canvas role="img" aria-label="The song moving past, with a line on every beat and a disc that lands on each one"></canvas>
 <div class="scrub"><input id="time" type="range" min="0" max="1" step="0.01" value="0" aria-label="Time in the song" data-song disabled><output id="now" aria-live="off">0:00.0</output></div>
 <div class="bar"><button class="btn" type="button" id="play" data-song disabled>Play</button><button class="btn line" type="button" id="tap" data-song disabled>Tap the beat</button><button class="btn line" type="button" id="half" data-song disabled>Half as many</button><button class="btn line" type="button" id="double" data-song disabled>Twice as many</button><label class="tick"><input id="click" type="checkbox" checked> Click on each beat</label></div>

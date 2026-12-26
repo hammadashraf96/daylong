@@ -1,4 +1,4 @@
-import { TEMPLATES } from "./films/index.js?v=49fd2fcf"; import { setTall, TALL } from "./films/kit.js?v=49fd2fcf"; import { fonts } from "./template.js?v=49fd2fcf"; import { Player, wire, paint, still } from "./player.js?v=49fd2fcf";
+import { TEMPLATES } from "./films/index.js?v=2e48c5f3"; import { setTall, TALL } from "./films/kit.js?v=2e48c5f3"; import { fonts } from "./template.js?v=2e48c5f3"; import { Player, wire, paint, still } from "./player.js?v=2e48c5f3";
 const $ = (s) => document.querySelector(s), B = [...document.querySelectorAll(".pick button")], at = (id) => Math.max(0, TEMPLATES.findIndex((f) => f.id === id));
 const p = new Player($("canvas"), [TEMPLATES[at(location.hash.slice(1))]]), KIND = { text: "text", word: "text", image: "picture", color: "colour" };
 const use = () => { $("#use").href = `cut.html?cut=${p.film.id}${TALL ? "&tall=1" : ""}`; }, shapes = [...document.querySelectorAll("[data-shape]")];

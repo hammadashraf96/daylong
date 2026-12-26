@@ -1,4 +1,4 @@
-import { TALL, W, CX, CY, R, vals, E, TAU, lerp, seg, ring, fill, inkOn, title, rise, disc } from "./kit.js?v=49fd2fcf";
+import { TALL, W, CX, CY, R, vals, E, TAU, lerp, seg, ring, fill, inkOn, title, rise, disc } from "./kit.js?v=2e48c5f3";
 // The disc opens around the customer's picture, and their words rise under it.
 export default {
   id: "card", title: "Title card", poster: 3.6,
