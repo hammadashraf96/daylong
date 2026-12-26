@@ -65,6 +65,8 @@ Same as a film, plus `fields`: the placeholders the editor shows. Each is `{ key
 
 ## Tools
 
+Run `python3 tools/pages.py` after any change to a script or style. It writes the pages and puts one version on every import, so a browser never mixes old and new files.
+
 These need Node 20 or newer, `npm i playwright-core`, ffmpeg, and Chrome (`CHROME=/path/to/chrome`).
 
 | Command | What it does |

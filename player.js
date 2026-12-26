@@ -1,6 +1,6 @@
 // Plays a list of films back to back on a canvas, with live sound. Time is one number, so seeking is free.
-import { TALL, VIEW, look, DUR, YELLOW, TAU } from "./films/kit.js";
-import { play as playCues } from "./films/sound.js";
+import { TALL, VIEW, look, DUR, YELLOW, TAU } from "./films/kit.js?v=550afd4e";
+import { play as playCues } from "./films/sound.js?v=550afd4e";
 export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const paint = (f) => { const r = document.documentElement.style; r.setProperty("--bg", f.bg); r.setProperty("--ink", f.ink); document.querySelector('meta[name="theme-color"]')?.setAttribute("content", f.bg); };
 export class Player extends EventTarget {
