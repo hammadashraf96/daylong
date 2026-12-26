@@ -1,9 +1,10 @@
 // Finds the beats in a song. Runs in the browser, so the song is never uploaded.
 // 1. how much each moment is louder than the one before, per pitch band  2. the spacing that repeats best  3. the chain of beats that fits both
 const N = 512, HOP = 128, BANDS = 24, lerpAt = (a, i) => { const k = Math.floor(i); return (a[k] || 0) + ((a[k + 1] || 0) - (a[k] || 0)) * (i - k); };
+const COS = Float32Array.from({ length: N / 2 }, (_, k) => Math.cos((-2 * Math.PI * k) / N)), SIN = Float32Array.from({ length: N / 2 }, (_, k) => Math.sin((-2 * Math.PI * k) / N));
 const fft = (re, im) => {
   for (let i = 1, j = 0; i < N; i++) { let b = N >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
-  for (let len = 2; len <= N; len <<= 1) { const w = (-2 * Math.PI) / len; for (let k = 0; k < len / 2; k++) { const c = Math.cos(w * k), s = Math.sin(w * k); for (let i = k; i < N; i += len) { const j = i + len / 2, x = re[j] * c - im[j] * s, y = re[j] * s + im[j] * c; re[j] = re[i] - x; im[j] = im[i] - y; re[i] += x; im[i] += y; } } }
+  for (let len = 2; len <= N; len <<= 1) { const st = N / len; for (let k = 0; k < len / 2; k++) { const c = COS[k * st], s = SIN[k * st]; for (let i = k; i < N; i += len) { const j = i + len / 2, x = re[j] * c - im[j] * s, y = re[j] * s + im[j] * c; re[j] = re[i] - x; im[j] = im[i] - y; re[i] += x; im[i] += y; } } }
 };
 // jumps in loudness, about 94 a second: `all` for finding beats, `low` for how hard the drum hits
 const jumps = (buf) => {

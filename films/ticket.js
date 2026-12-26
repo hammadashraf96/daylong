@@ -1,4 +1,4 @@
-import { TALL, CX, CY, vals, R, YELLOW, E, TAU, clamp, lerp, seg, ring, rnd, fill, rr, circle, inkOn, fitText, para, disc } from "./kit.js?v=d758a2c9";
+import { TALL, CX, CY, vals, R, YELLOW, E, TAU, clamp, lerp, seg, ring, rnd, fill, rr, circle, inkOn, fitText, para, disc } from "./kit.js?v=1cdc2815";
 const X0 = 210, X1 = 1710, Y0 = 250, Y1 = 830, CUT = 1290, PAPER = "#FBFAF6", INK = "#1D2A26";
 // vertical: the slot is at the top, the paper comes down, and the stub is the bottom third
 const high = (c, t, v) => {

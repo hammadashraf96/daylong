@@ -1,8 +1,10 @@
 // Plays a list of films back to back on a canvas, with live sound. Time is one number, so seeking is free.
-import { TALL, VIEW, song, look, DUR, YELLOW, TAU } from "./films/kit.js?v=d758a2c9";
-import { play as playCues } from "./films/sound.js?v=d758a2c9";
+import { TALL, VIEW, song, look, DUR, YELLOW, TAU } from "./films/kit.js?v=1cdc2815";
+import { play as playCues } from "./films/sound.js?v=1cdc2815";
 export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const paint = (f) => { const r = document.documentElement.style; r.setProperty("--bg", f.bg); r.setProperty("--ink", f.ink); document.querySelector('meta[name="theme-color"]')?.setAttribute("content", f.bg); };
+// how long sound takes to reach the ear: about a fifth of a second on wireless headphones. Capped, in case a device reports nonsense.
+export const lag = (ac) => Math.min(0.4, ac.outputLatency || 0);
 export class Player extends EventTarget {
   constructor(canvas, list) {
     super(); Object.assign(this, { canvas, list, t: 0, playing: false, sound: false, speed: 1, fx: true, music: null, workings: false, loop: true, cur: -1, seen: true });
@@ -36,7 +38,7 @@ export class Player extends EventTarget {
   }
   tick = (now) => {
     if (!this.playing) return; const dt = Math.max(0, Math.min(0.1, (now - this.last) / 1000)); /* the first frame can be stamped before play() was called */ this.last = now;
-    if (this.seen || this.sound) { let n = this.song && this.speed === 1 && this.ac.state === "running" ? Math.max(this.t, this.ac.currentTime - this.zero) : this.t + dt * this.speed, /* with a song, its clock leads: the picture may drop frames but never drifts off the beat */ wrap = false; if (n >= this.length) { if (!this.loop) { this.t = this.length - 1e-4; this.draw(); this.pause(); return; } n -= this.length; this.cur = -1; wrap = true; } this.t = n; this.draw(); if (wrap) this.tune(); }
+    if (this.seen || this.sound) { let n = this.song && this.speed === 1 && this.ac.state === "running" ? Math.max(this.t, this.ac.currentTime - this.zero - (this.out ? 0 : lag(this.ac))) : this.t + dt * this.speed, /* with a song, its clock leads: the picture may drop frames but never drifts off the beat */ wrap = false; if (n >= this.length) { if (!this.loop) { this.t = this.length - 1e-4; this.draw(); this.pause(); return; } n %= this.length; this.cur = -1; wrap = true; } this.t = n; this.draw(); if (wrap) this.tune(); }
     requestAnimationFrame(this.tick);
   };
   play() { if (this.playing) return; if (!this.loop && this.t >= this.length - 0.01) this.t = 0; if (this.sound && this.ac.state !== "running") this.ac.resume().catch(() => {}); /* iPhones stop the sound after a call or a locked screen */ this.playing = true; this.last = performance.now(); this.cue(); this.tune(); this.say("state"); requestAnimationFrame(this.tick); }
@@ -45,7 +47,7 @@ export class Player extends EventTarget {
   seek(t) { this.t = Math.max(0, Math.min(this.length - 1e-4, t)); this.draw(); this.cue(); this.tune(); }
   hush() { if (this.bus) { const b = this.bus; b.gain.setTargetAtTime(0, this.ac.currentTime, 0.02); setTimeout(() => b.disconnect(), 200); this.bus = null; } }
   cue() { this.hush(); if (!this.sound || !this.playing || this.speed !== 1 || !this.fx) return; const off = this.t - this.index * DUR; this.bus = this.ac.createGain(); this.bus.gain.value = 0.8; this.bus.connect(this.out ?? this.ac.destination); playCues(this.ac, this.bus, this.film.cues, this.ac.currentTime - off + 0.02, off); }
-  async setSound(on) { this.sound = on; if (on) { if (navigator.audioSession) navigator.audioSession.type = "playback"; /* or an iPhone on silent plays nothing */ this.ac ??= new AudioContext(); await this.ac.resume(); } this.cue(); this.tune(); this.say("state"); }
+  async setSound(on) { this.sound = on; if (on) { if (navigator.audioSession) navigator.audioSession.type = "playback"; /* or an iPhone on silent plays nothing */ if (!this.ac) { this.ac = new AudioContext(); this.ac.onstatechange = () => this.ac.state === "running" && this.playing && this.tune(); /* after a call the song picks up where the picture is */ } await this.ac.resume(); } this.cue(); this.tune(); this.say("state"); }
   // the customer's own track runs under the whole cut, from the matching point
   tune() { this.song?.stop(); this.song = null; if (!this.music || !this.sound || !this.playing) return; const s = this.ac.createBufferSource(), g = this.ac.createGain(); g.gain.value = 0.7; s.buffer = this.music; s.loop = true; s.connect(g).connect(this.out ?? this.ac.destination); s.start(0, (song.from + this.t) % this.music.duration); this.zero = this.ac.currentTime - this.t; this.song = s; }
 }

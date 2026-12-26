@@ -1,4 +1,4 @@
-import { TALL, W, H, CX, CY, vals, R, E, lerp, clamp, seg, keys, fill, rr, inkOn, fitText, pic, mix, circle, disc } from "./kit.js?v=d758a2c9";
+import { TALL, W, H, CX, CY, vals, R, E, lerp, clamp, seg, keys, fill, rr, inkOn, fitText, pic, mix, circle, disc } from "./kit.js?v=1cdc2815";
 const IN = [0.8, 2.15, 3.5, 4.85], OUT = 6.25, TILT = [-0.035, 0.03, -0.02, 0.04];
 export default {
   id: "photos", title: "Photo slideshow", poster: 2.9,
