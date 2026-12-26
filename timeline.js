@@ -1,6 +1,6 @@
 // The timeline: crop the sound, put the pictures in order and choose an effect for each.
 // `ed` is the editor: { p, state(), music(), pics(list), crop(from, to), choose(i), busy() }
-import { vals, clip } from "./films/kit.js?v=0e00cbb8"; import { plan, matched, INS, LOOKS } from "./films/beats.js?v=0e00cbb8"; import { peaks } from "./beat.js?v=0e00cbb8"; import { still } from "./player.js?v=0e00cbb8";
+import { vals, clip } from "./films/kit.js?v=0e9e7102"; import { plan, matched, INS, LOOKS } from "./films/beats.js?v=0e9e7102"; import { peaks } from "./beat.js?v=0e9e7102"; import { still } from "./player.js?v=0e9e7102";
 export const clock = (x, s = Math.floor(x + 0.05)) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
 const thumbs = new WeakMap(), thumb = (im) => { if (!thumbs.has(im)) { const c = document.createElement("canvas"), k = Math.max(120 / im.width, 90 / im.height); c.width = 120; c.height = 90; c.getContext("2d").drawImage(im, 60 - (im.width * k) / 2, 45 - (im.height * k) / 2, im.width * k, im.height * k); thumbs.set(im, c.toDataURL("image/jpeg", 0.7)); } return thumbs.get(im); };
 export const timeline = (ed) => {
@@ -30,7 +30,7 @@ export const timeline = (ed) => {
     lane.replaceChildren(...out); lane.style.width = Math.max(box.clientWidth, p.length * px() + (all.length > extra && runs().length ? (all.length - extra) * 60 + 40 : 0)) + "px"; const own = out.filter((b) => b.item && !b.classList.contains("again")), tab = own.find((b) => b.item === had) || own.find((b) => picked.has(b.item)) || own[0]; if (tab) { tab.tabIndex = 0; if (had) tab.focus({ preventScroll: true }); }
     // small pictures are made a few at a time, so hundreds do not freeze the page
     (async () => { let n = 0; for (const b of out) { if (!b.item) continue; if (me !== job) return; if (!thumbs.has(b.item.im) && ++n % 4 === 0) await new Promise((k) => setTimeout(k)); b.style.backgroundImage = `url(${thumb(b.item.im)})`; } })();
-    T.max = p.length; $("#once").checked = vals.beats.once || matched(); $("#once").disabled = matched() || !!ed.busy(); $("#match").checked = vals.beats.match; tools(); stat(); time(); ruler(); };
+    T.max = p.length; $("#once").checked = vals.beats.once || matched(); $("#once").disabled = matched() || !!ed.busy(); $("#match").checked = vals.beats.match; $("#noball").checked = vals.beats.noball; $("#opens").textContent = vals.beats.noball ? "is there from the start" : "always opens from the ball"; tools(); stat(); time(); ruler(); };
   const time = () => { head.style.transform = `translateX(${p.t * px()}px)`; T.value = p.t; $("#clock").textContent = `${clock(p.t)} of ${clock(p.length)}`; T.setAttribute("aria-valuetext", clock(p.t)); if (p.playing) { const x = p.t * px() - box.scrollLeft; if (x > box.clientWidth * 0.8 || x < 0) box.scrollLeft = p.t * px() - box.clientWidth * 0.2; } cropper(); };
   const commit = (next, extra) => { ed.pics(next); build(); if (extra) stat(extra); };
   // moves the selected ones together. -1 and 1 are one step, -2 and 2 the ends
@@ -49,7 +49,7 @@ export const timeline = (ed) => {
   // sets one thing on every selected picture; gives back the first of them that is on screen
   const change = (k, v) => { const was = picked; picked = new Set(); commit(list().map((q) => { if (!was.has(q)) return q; const n = { ...q, [k]: v }; picked.add(n); return n; })); return [...lane.children].find((x) => picked.has(x.item) && x.at != null); };
   const frame = (k, v) => { const b = change(k, v); if (p.playing) p.pause(); if (b) p.seek(b.at + 0.45); }; FIT.addEventListener("change", () => frame("fit", FIT.checked)); ZM.addEventListener("input", () => frame("zoom", +ZM.value / 100));
-  for (const k of ["once", "match"]) $("#" + k).addEventListener("change", (e) => { ed.set(k, e.target.checked); build(); });
+  for (const k of ["once", "match", "noball"]) $("#" + k).addEventListener("change", (e) => { ed.set(k, e.target.checked); build(); });
   for (const k of ["in", "look", "hold"]) $(`#fx-${k}`).addEventListener("change", (e) => { const v = k === "hold" ? +e.target.value : e.target.value; if (!e.target.value) return; const b = change(k, v); if (b) { // show the change: from just before the picture comes in
       p.seek(Math.max(0, b.at - 0.4)); if (still) p.seek(b.at + 0.32); else p.play(); } });
   for (const [id, d] of [["#zoomout", -1], ["#zoomin", 1]]) $(id).addEventListener("click", () => { const mid = (box.scrollLeft + box.clientWidth / 2) / px(); zoom = Math.min(ZOOM.length - 1, Math.max(0, zoom + d)); $("#zoomout").disabled = !zoom; $("#zoomin").disabled = zoom === ZOOM.length - 1; build(); box.scrollLeft = mid * px() - box.clientWidth / 2; });

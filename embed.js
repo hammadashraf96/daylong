@@ -1,5 +1,5 @@
 // Runs a file saved with "Save for a website": <script type="application/json" id="daylong"> holds the customer's version.
-import { clean, films, fill, fonts, loadImages, loadMusic } from "./template.js?v=0e00cbb8"; import { Player, still } from "./player.js?v=0e00cbb8";
+import { clean, films, fill, fonts, loadImages, loadMusic } from "./template.js?v=0e9e7102"; import { Player, still } from "./player.js?v=0e9e7102";
 const s = clean(JSON.parse(document.getElementById("daylong").textContent)), c = document.querySelector("canvas"), b = document.querySelector("button");
 fill(s); await Promise.all([fonts(), loadImages(s)]);
 const p = new Player(c, films(s)); p.fx = s.fx; loadMusic(s.music).then((m) => { p.music = m; p.tune(); }).catch(() => {});

@@ -1,5 +1,5 @@
-import { byId } from "./films/index.js?v=0e00cbb8"; import { vals, clip } from "./films/kit.js?v=0e00cbb8"; import { Player, wire, paint, still, lag } from "./player.js?v=0e00cbb8";
-import { clean, films, fill, first, fonts, loadImage, loadImages, loadMusic, parcel } from "./template.js?v=0e00cbb8"; import { timeline, clock } from "./timeline.js?v=0e00cbb8"; import { findBeats, readWords } from "./beat.js?v=0e00cbb8";
+import { byId } from "./films/index.js?v=0e9e7102"; import { vals, clip } from "./films/kit.js?v=0e9e7102"; import { Player, wire, paint, still, lag } from "./player.js?v=0e9e7102";
+import { clean, films, fill, first, fonts, loadImage, loadImages, loadMusic, parcel } from "./template.js?v=0e9e7102"; import { timeline, clock } from "./timeline.js?v=0e9e7102"; import { findBeats, readWords } from "./beat.js?v=0e9e7102";
 const $ = (s) => document.querySelector(s), MAX = 12, strip = $("#strip"), form = $("#slots"), F = form.elements, SITE = "https://hammadashraf96.github.io/daylong/";
 // a link carries the order, words and colours; pictures and sound only travel in the saved file
 const q = new URLSearchParams(location.search), read = () => { const r = { v: {} }; for (const [k, x] of q) { const [id, key] = k.split("."); if (!key) r[k] = x; else if (Object.hasOwn(byId, id)) (r.v[id] ??= {})[key] = byId[id].fields?.some((d) => d.key === key && d.type === "check") ? x === "1" : x; } r.cut = q.get("cut")?.split("."); return clean(r); };
@@ -20,7 +20,7 @@ const tint = () => [...strip.children].forEach((l, i) => { const f = byId[S.cut[
 // the placeholders of the film being edited
 const panel = () => {
   const id = S.cut[sel], f = byId[id]; $("#which").textContent = f.title; $("#none").hidden = !!f.fields;
-  $("#fields").replaceChildren(...(f.fields || []).filter((d) => d.type !== "images" && d.key !== "once" && d.key !== "match" /* these are in the timeline */).map((d) => {
+  $("#fields").replaceChildren(...(f.fields || []).filter((d) => d.type !== "images" && !["once", "match", "noball"].includes(d.key) /* these are in the timeline */).map((d) => {
     const l = document.createElement("label"), long = d.max > 90, x = document.createElement(long ? "textarea" : "input"), get = () => S.v[id][d.key]; x.name = d.key; x.autocomplete = "off"; if (d.max) x.maxLength = d.max; if (!long) x.type = { image: "file", color: "color", check: "checkbox" }[d.type] || "text"; else x.rows = 3;
     const seek = () => { if (p.playing) p.pause(); let a = sel; while (f.joins && S.cut[a - 1] === id) a--; p.seek(p.edges[a] + (d.at ?? f.poster)); }, keep = (v) => { S = clean({ ...S, v: { ...S.v, [id]: { ...S.v[id], [d.key]: v } } }); fill(S); redraw(); if (d.key === "calm") tl.build(); };
     x.addEventListener("focus", seek);
@@ -109,7 +109,7 @@ p.addEventListener("film", () => { paint(p.film); mark(); });
 document.querySelectorAll(".bank button").forEach((b) => b.addEventListener("click", () => { S.cut.push(b.dataset.id); show(S.cut.length - 1); }));
 $("#shuffle").addEventListener("click", () => { const was = S.cut.join(); for (let n = 0; n < 9 && S.cut.join() === was; n++) S.cut = S.cut.map((k) => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); show(); });
 $("#share").addEventListener("click", async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(location.href); b.textContent = "Link copied"; } catch { b.textContent = "Copy it from the address bar"; } setTimeout(() => (b.textContent = "Copy a link"), 1800); });
-const tl = timeline({ p, state: () => S, music: () => music, pics, set: (k, on) => { S.v.beats[k] = vals.beats[k] = on; if (k === "match" && on) S.to ||= S.dur; if (k === "match") refit(p.t); redraw(); link(); }, crop, choose, busy: () => rec });
+const tl = timeline({ p, state: () => S, music: () => music, pics, set: (k, on) => { S.v.beats[k] = vals.beats[k] = on; if (k === "match" && on) S.to ||= S.dur; if (k !== "once") refit(p.t); redraw(); link(); }, crop, choose, busy: () => rec });
 sync(); show();
 // a song sent over by the beat finder page
 if (q.has("song")) try { const o = await parcel(); if (o) { const u = await url(new Blob([o.data], { type: o.type })); p.music = music = await loadMusic(u); S = clean({ ...S, music: u, beats: o.beats, from: o.from, to: music.duration, dur: music.duration }); refit(0); sync(); $("#beat").textContent = `${o.beats.length} beats from the beat finder.`; say(`${String(o.name).slice(0, 80)} is in, with its beats. Now add your photos.`); } } catch { say("The song did not come across. Pick it under Your music or voice."); }
