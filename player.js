@@ -1,0 +1,57 @@
+// Plays a list of films back to back on a canvas, with live sound. Time is one number, so seeking is free.
+import { W, H, DUR, YELLOW, TAU } from "./films/kit.js";
+import { play as playCues } from "./films/sound.js";
+export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const paint = (f) => { const r = document.documentElement.style; r.setProperty("--bg", f.bg); r.setProperty("--ink", f.ink); document.querySelector('meta[name="theme-color"]')?.setAttribute("content", f.bg); };
+export class Player extends EventTarget {
+  constructor(canvas, list) {
+    super(); Object.assign(this, { canvas, list, t: 0, playing: false, sound: false, speed: 1, workings: false, loop: true, cur: -1, seen: true });
+    this.g = canvas.getContext("2d");
+    new ResizeObserver(() => { const d = Math.min(2, devicePixelRatio || 1), w = Math.min(1920, Math.round(canvas.clientWidth * d)); if (w && w !== canvas.width) { canvas.width = w; canvas.height = Math.round((w * H) / W); this.draw(); } }).observe(canvas);
+    new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; }).observe(canvas);
+    document.addEventListener("visibilitychange", () => { if (document.hidden && this.playing) { this.pause(); this.auto = true; } else if (!document.hidden && this.auto) { this.auto = false; this.play(); } });
+  }
+  get length() { return this.list.length * DUR; }
+  get index() { return Math.min(this.list.length - 1, Math.floor(this.t / DUR)); }
+  get film() { return this.list[this.index]; }
+  setList(list, t = 0) { this.list = list; this.cur = -1; this.seek(t); }
+  say(n) { this.dispatchEvent(new Event(n)); }
+  draw() {
+    const f = this.film; if (!f) return; const g = this.g, k = this.canvas.width / W, t = this.t - this.index * DUR;
+    g.setTransform(k, 0, 0, k, 0, 0); const d = f.draw(g, t);
+    if (this.workings) this.drawWorkings(f, t, d);
+    if (this.cur !== this.index) { this.cur = this.index; this.say("film"); this.cue(); }
+    this.say("time");
+  }
+  // the path the disc takes, one ring every twelfth of a second, and where it must be at each end
+  drawWorkings(f, t, d) {
+    const g = this.g; this.ghost ??= new Map(); let P = this.ghost.get(f.id);
+    if (!P) { const c = document.createElement("canvas"); c.width = 16; c.height = 9; const q = c.getContext("2d"); P = []; for (let s = 0; s <= DUR; s += 1 / 12) { q.save(); P.push(f.draw(q, s)); q.restore(); } this.ghost.set(f.id, P); }
+    g.save(); g.lineWidth = 3; g.strokeStyle = f.ink; P.forEach((p, i) => { const near = Math.abs(i / 12 - t); if (near > 0.9) return; g.globalAlpha = (1 - near / 0.9) * 0.8; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.stroke(); });
+    g.globalAlpha = 1; g.lineWidth = 5; g.beginPath(); P.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.stroke();
+    g.setLineDash([14, 12]); g.lineWidth = 3; g.beginPath(); g.moveTo(960, 400); g.lineTo(960, 680); g.moveTo(820, 540); g.lineTo(1100, 540); g.stroke(); g.setLineDash([]);
+    g.fillStyle = YELLOW; g.beginPath(); g.arc(d.x, d.y, 12, 0, TAU); g.fill(); g.strokeStyle = "#111"; g.lineWidth = 4; g.stroke(); g.restore();
+  }
+  tick = (now) => {
+    if (!this.playing) return; const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
+    if (this.seen || this.sound) { let n = this.t + dt * this.speed; if (n >= this.length) { if (!this.loop) { this.t = this.length - 1e-4; this.draw(); this.pause(); return; } n -= this.length; this.cur = -1; } this.t = n; this.draw(); }
+    requestAnimationFrame(this.tick);
+  };
+  play() { if (this.playing) return; if (!this.loop && this.t >= this.length - 0.01) this.t = 0; this.playing = true; this.last = performance.now(); this.cue(); this.say("state"); requestAnimationFrame(this.tick); }
+  pause() { this.playing = false; this.hush(); this.say("state"); }
+  toggle() { this.auto = false; this.playing ? this.pause() : this.play(); }
+  seek(t) { this.t = Math.max(0, Math.min(this.length - 1e-4, t)); this.draw(); this.cue(); }
+  hush() { if (this.bus) { const b = this.bus; b.gain.setTargetAtTime(0, this.ac.currentTime, 0.02); setTimeout(() => b.disconnect(), 200); this.bus = null; } }
+  cue() { this.hush(); if (!this.sound || !this.playing || this.speed !== 1) return; const off = this.t - this.index * DUR; this.bus = this.ac.createGain(); this.bus.gain.value = 0.8; this.bus.connect(this.ac.destination); playCues(this.ac, this.bus, this.film.cues, this.ac.currentTime - off + 0.02, off); }
+  async setSound(on) { this.sound = on; if (on) { this.ac ??= new AudioContext(); await this.ac.resume(); } this.cue(); this.say("state"); }
+}
+// buttons that every page's player shares
+export const wire = (p, root = document) => {
+  const q = (n) => root.querySelector(`[data-do="${n}"]`), pl = q("play"), so = q("sound"), fs = q("full");
+  const up = () => { if (pl) { pl.textContent = p.playing ? "Pause" : "Play"; } if (so) { so.textContent = p.sound ? "Sound on" : "Sound off"; so.setAttribute("aria-pressed", p.sound); } };
+  pl?.addEventListener("click", () => p.toggle()); so?.addEventListener("click", () => p.setSound(!p.sound)); p.addEventListener("state", up); up();
+  p.canvas.addEventListener("click", () => p.toggle());
+  if (fs) { if (!p.canvas.requestFullscreen) fs.hidden = true; else fs.addEventListener("click", () => p.canvas.requestFullscreen()); }
+  addEventListener("keydown", (e) => { if (e.code === "Space" && !/^(BUTTON|INPUT|A|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); p.toggle(); } });
+  if (!still) p.play();
+};
