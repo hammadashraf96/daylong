@@ -16,6 +16,8 @@ const jumps = (buf) => {
   const fps = sr / HOP, half = Math.round(fps / 2), out = new Float32Array(F); let sum = 0, a = 0, z = 0, sq = 0; for (let f = 0; f < F; f++) { while (z < F && z <= f + half) sum += all[z++]; while (a < f - half) sum -= all[a++]; out[f] = Math.max(0, all[f] - sum / (z - a)); sq += out[f] ** 2; }
   const sd = Math.sqrt(sq / (F || 1)); if (sd > 0) for (let f = 0; f < F; f++) out[f] = Math.min(6, out[f] / sd); return { on: out, low, fps, sd };
 };
+// the loudest moment of each slice, 0 to 1, for drawing the sound
+export const peaks = (buf, rate) => { const n = Math.ceil(buf.duration * rate), d = buf.getChannelData(0), s = d.length / n; let top = 0.01; const w = Float32Array.from({ length: n }, (_, i) => { let m = 0; for (let k = Math.floor(i * s); k < (i + 1) * s; k += 4) m = Math.max(m, Math.abs(d[k] || 0)); top = Math.max(top, m); return m; }); return w.map((v) => v / top); };
 const memo = new WeakMap();
 // `taps`: seconds at which a person tapped along, for songs it gets wrong. Returns { beats: [[second, how hard 0 to 1], ...], bpm, sure }
 export const findBeats = (buf, taps = []) => {

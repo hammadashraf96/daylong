@@ -30,7 +30,7 @@ One day told in eight short films, drawn in code. Every film starts and ends on 
 
 | Template | What you put in |
 | --- | --- |
-| [Photos on the beat](films/beats.js) | up to eight photos and a song: the photos change on its beats; a title, or words timed to the sound |
+| [Photos on the beat](films/beats.js) | as many pictures as you like (up to 600) and a song: the pictures change on its beats, each with an effect you choose; a title, or words timed to the sound |
 | [Logo reveal](films/logo.js) | logo, brand name, tagline |
 | [Big words](films/words.js) | up to four words, two colours |
 | [Photo slideshow](films/photos.js) | four photos with captions |
@@ -48,6 +48,8 @@ Every template also takes a background colour, a disc colour, and your music or 
 **Save as video** records 1080p at 30 frames a second in real time: MP4 where the browser can write H.264, WebM otherwise. **Save for a website** gives one HTML file to put in an `<iframe>`; it loads the player from this site. Open that file in the editor to carry on. Pictures and sound are never uploaded.
 
 ## Beats
+
+The timeline in the editor ([timeline.js](timeline.js)) crops the sound, adds pictures in bulk, puts them in order (drag, buttons, or Alt and an arrow key) and sets how each one comes in, how it looks and how long it stays. The video is as long as the part of the sound you keep.
 
 The [beat finder](https://hammadashraf96.github.io/daylong/beats.html) takes a song from your device, marks every beat, and lets you check them by ear, tap to correct them, and download times and frame numbers. The song is not uploaded. [Photos on the beat](films/beats.js) uses the same code ([beat.js](beat.js)). Put that template in several times in a row for a longer video.
 
