@@ -1,4 +1,4 @@
-import { TALL, CX, CY, vals, R, YELLOW, E, clamp, lerp, seg, ring, fill, rr, inkOn, title, rise, fitText, mix, disc } from "./kit.js?v=638f4e3b";
+import { TALL, CX, CY, vals, R, YELLOW, E, clamp, lerp, seg, ring, fill, rr, inkOn, title, rise, fitText, mix, disc } from "./kit.js?v=0e9e7102";
 const T = [1.1, 2.0, 2.9, 3.8], LOW = 46, r = 54;
 // "1,250+" counts up as a number and keeps what is around it
 export const parse = (s) => { const m = s.match(/\d[\d,]*(?:\.\d+)?/); if (!m) return null; const dec = (m[0].split(".")[1] || "").length; return { n: parseFloat(m[0].replace(/,/g, "")), show: (p, n) => s.slice(0, m.index) + (n * p).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: m[0].includes(",") }) + s.slice(m.index + m[0].length) }; };

@@ -1,4 +1,4 @@
-import { TALL, vals, W, H, CX, CY, R, E, TAU, clamp, lerp, seg, keys, fill, circle, rr, disc } from "./kit.js?v=638f4e3b";
+import { TALL, vals, W, H, CX, CY, R, E, TAU, clamp, lerp, seg, keys, fill, circle, rr, disc } from "./kit.js?v=0e9e7102";
 const BG = "#D4683F", SH = "#8E3520", TOP = "#F7E2CB", LOW = "#E58A62";
 // 5 x 7 letters as five columns of hex, lowest bit at the top
 const F = Object.fromEntries("0:3E5149453E 1:00427F4000 2:4261514946 3:2141454B31 4:1814127F10 5:2745454539 6:3C4A494930 7:0171090503 8:3649494936 9:064949291E A:7E1111117E B:7F49494936 C:3E41414122 D:7F4141221C E:7F49494941 F:7F09090901 G:3E4149497A H:7F0808087F I:00417F4100 J:2040413F01 K:7F08142241 L:7F40404040 M:7F020C027F N:7F020C107F O:3E4141413E P:7F09090906 Q:3E4151215E R:7F09192946 S:4649494931 T:01017F0101 U:3F4040403F V:1F2040201F W:3F4038403F X:6314081463 Y:0708700807 Z:6151494543".split(" ").map((g) => [g[0], g.slice(2).match(/../g).map((h) => parseInt(h, 16))]));
