@@ -1,4 +1,4 @@
-import { TALL, W, H, CX, CY, R, vals, E, clamp, lerp, seg, fill, inkOn, measure, disc } from "./kit.js?v=344f3496";
+import { TALL, W, H, CX, CY, R, vals, E, clamp, lerp, seg, fill, inkOn, measure, disc } from "./kit.js?v=2901f01a";
 const words = () => ["w1", "w2", "w3", "w4"].map((k) => vals.words[k].trim()).filter(Boolean), A = 0.75, Z = 6.5;
 export default {
   id: "words", title: "Big words", poster: 3.0,

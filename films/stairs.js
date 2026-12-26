@@ -1,4 +1,4 @@
-import { W, H, CX, CY, R, E, TAU, clamp, lerp, seg, keys, ring, fill, circle, rr, line, at, disc } from "./kit.js?v=344f3496";
+import { W, H, CX, CY, R, E, TAU, clamp, lerp, seg, keys, ring, fill, circle, rr, line, at, disc } from "./kit.js?v=2901f01a";
 const BG = "#237B5C", INK = "#0E3B2D", PAPER = "#F2F5E8", RED = "#E2553B", BLUE = "#1F4FA3", PINK = "#F3A9B4";
 // hops: each lands on the next thing down. beat = 0.68 s
 const B = 0.68, T0 = 0.9, SX = 330, SY = 200, N = 8, Z = 1.45, r = R / Z;

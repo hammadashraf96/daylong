@@ -1,4 +1,4 @@
-import { TALL, CX, CY, R, YELLOW, vals, E, TAU, clamp, lerp, seg, fill, rr, inkOn, rise, pic } from "./kit.js?v=344f3496";
+import { TALL, CX, CY, R, YELLOW, vals, E, TAU, clamp, lerp, seg, fill, rr, inkOn, rise, pic } from "./kit.js?v=2901f01a";
 export default {
   id: "logo", title: "Logo reveal", poster: 3.4,
   note: "The disc drops, flattens into a line, and your logo climbs out of it.",

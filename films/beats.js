@@ -1,11 +1,13 @@
-import { TALL, CX, CY, R, YELLOW, vals, song, clip, E, TAU, clamp, lerp, seg, mix, fill, rr, circle, line, inkOn, measure, fitText, pic, disc } from "./kit.js?v=344f3496";
+import { TALL, CX, CY, R, YELLOW, vals, song, clip, E, TAU, clamp, lerp, seg, mix, fill, rr, circle, line, inkOn, measure, fitText, pic, disc } from "./kit.js?v=2901f01a";
 // Photos change on the beats of the customer's song. Without a song it plays its own drum loop.
 // Several of these in a row are one long film: `song.at` is how far this one starts into the run, `song.len` how long the run is.
 const CLOSE = 0.85, HOW = ["punch", "right", "bands", "up", "hole", "left"];
 // what a customer can choose for each picture: how it comes in, and how it looks while it shows
 export const INS = { auto: "Automatic", punch: "Zoom out", dive: "Zoom through", pop: "Grow from the middle", shrink: "Shrink away", spin: "Spin", flip: "Flip", right: "Slide from the right", left: "Slide from the left", up: "Slide from below", down: "Slide from above", corner: "Slide from the corner", drop: "Drop and bounce", swing: "Swing in", meet: "Meet in the middle", doors: "Doors open", wipe: "Wipe across", slant: "Diagonal wipe", clock: "Clock", blinds: "Blinds", bands: "Strips", check: "Checkerboard", hole: "Circle", diamond: "Diamond", star: "Star", heart: "Heart", fade: "Fade", black: "Dip to black", flash: "Flash", glitch: "Glitch", four: "Four at once", cut: "Straight cut" };
 export const LOOKS = { none: "Normal", near: "Slow zoom in", away: "Slow zoom out", driftr: "Drift to the right", driftl: "Drift to the left", sway: "Sway", pulse: "Pulse on each beat", shake: "Shake on each beat", calm: "Hold still", bw: "Black and white", old: "Old photo", warm: "Warm", cool: "Cool", vivid: "Strong colours", tint: "Tinted with the disc colour", negative: "Negative", edges: "Dark edges", tv: "TV lines", frame: "White frame", cinema: "Cinema bars", mirror: "Mirror" };
-const PLAIN = { in: "auto", look: "none", hold: 1, fit: false, zoom: 1 };
+const PLAIN = { in: "auto", look: "none", hold: 1, fit: false, zoom: 1, texts: [] };
+// where a text can sit, and how big it is
+export const SPOTS = { tl: "Top left", tc: "Top", tr: "Top right", ml: "Middle left", mc: "Middle", mr: "Middle right", bl: "Bottom left", bc: "Bottom", br: "Bottom right" }, SIZES = { s: "Small", m: "Medium", l: "Large" };
 const SETS = [["#F2A65A", "#EE6C4D", "#3D405B"], ["#3A86A8", "#8ECAE6", "#F4F1DE"], ["#6A994E", "#386641", "#F2E8CF"], ["#7B2D5B", "#C9527A", "#FFD6BA"], ["#264653", "#2A9D8F", "#E9C46A"], ["#4A4E8C", "#9A8FC4", "#F2E9E4"], ["#D1495B", "#EDAE49", "#00798C"], ["#1D3557", "#457B9D", "#F1FAEE"]];
 let memo = { key: "" };
 // one picture per beat: the pictures, not the sound, decide how long the film is
@@ -38,6 +40,16 @@ export const plan = () => {
   // words in groups short enough to read at a glance
   const lines = []; for (let lap = Math.floor(base / C); lap * C < base + song.len; lap++) for (const [a, z, w] of song.words) { if (z <= song.from || a >= song.from + C) continue; const s = a - song.from + lap * C - base, e = z - song.from + lap * C - base; if (e < 0.6 || s > song.len - CLOSE) continue; const l = lines[lines.length - 1]; if (l && s - l.end < 0.7 && l.words.length < 4 && l.text.length + w.length < 22 && !/[.,!?;:]$/.test(l.text)) { l.words.push([s, w]); l.text += " " + w; l.end = e; } else lines.push({ from: s, end: e, text: w, words: [[s, w]] }); }
   return (memo = { key, beats, cuts: beats.filter((b) => b.how), lines, have, n, room, fast, end: song.len - (vals.beats.noball ? 0 : 0.3) });
+};
+// the texts of one frame. Those in the same spot stand under each other, and shrink together until they fit. `low` is how far down they may go.
+const texts = (c, q, since, low) => {
+  const L = TALL ? 360 : 100, W = TALL ? 1080 : 1720, top = TALL ? -430 : 70; let i = 0;
+  for (const spot of Object.keys(SPOTS)) {
+    const mine = q.texts.filter((x) => x.at === spot && x.t.trim()); if (!mine.length) continue; const [row, col] = spot, width = col === "c" ? W : W * 0.47; let rows, tall, k = 1;
+    for (; ; k *= 0.92) { rows = []; tall = 0; for (const x of mine) { const size = { s: 58, m: 92, l: 150 }[x.size] * k; let line = ""; const put = () => { rows.push({ s: line, size, x, y: tall + size * 0.56 }); tall += size * 1.12; }; for (const w of x.t.trim().split(/\s+/)) { const more = line ? `${line} ${w}` : w; if (line && measure(c, more, 1e9, size, "big").w > width) { put(); line = w; } else line = more; } put(); tall += size * 0.2; } if (tall <= low - top || k < 0.2) break; }
+    const y0 = row === "t" ? top : row === "b" ? low - tall : (top + low - tall) / 2, x0 = col === "l" ? L : col === "r" ? L + W : L + W / 2; let was = null;
+    for (const r of rows) { if (r.x !== was) { was = r.x; i++; } const up = seg(since, 0.04 + i * 0.05, 0.22 + i * 0.05, E.out); if (up <= 0) continue; c.save(); c.globalAlpha *= up; const y = y0 + r.y + (1 - up) * r.size * 0.4, m = measure(c, r.s, width, r.size, "big"); /* an outline keeps it readable on any picture */ c.textAlign = { l: "left", c: "center", r: "right" }[col]; c.textBaseline = "middle"; c.lineJoin = "round"; c.lineWidth = m.size * 0.16; c.strokeStyle = inkOn(r.x.color); c.strokeText(r.s, x0, y); c.fillStyle = r.x.color; c.fillText(r.s, x0, y); c.restore(); }
+  }
 };
 // stand-in pictures, each one different so the changes can be seen
 const scene = (c, i, x, y, w, h) => {
@@ -113,6 +125,7 @@ const film = {
       else if (SHAPES[now.how]) { back(); c.save(); c.beginPath(); SHAPES[now.how](); c.clip(); shot(n); c.restore(); }
       else shot(n);
       if (now.big) { c.globalAlpha = 0.4 * Math.exp(-(T - now.t) * 11); fill(c, YELLOW); c.globalAlpha = 1; }
+      const words = P.have[now.cut % P.n]; if (words?.texts.length) texts(c, words, T - now.t, P.lines.length || v.title.trim() ? (TALL ? 940 : 720) : TALL ? 1310 : 1010);
       c.restore();
     }
     // the plate: the words being said, or the title
