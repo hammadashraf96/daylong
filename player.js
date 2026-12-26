@@ -1,6 +1,6 @@
 // Plays a list of films back to back on a canvas, with live sound. Time is one number, so seeking is free.
-import { matched, need } from "./films/beats.js?v=0e9e7102"; import { TALL, VIEW, song, clip, vals, look, DUR, YELLOW, TAU } from "./films/kit.js?v=0e9e7102";
-import { play as playCues } from "./films/sound.js?v=0e9e7102";
+import { matched, need } from "./films/beats.js?v=eb0cbd19"; import { TALL, VIEW, song, clip, vals, look, DUR, YELLOW, TAU } from "./films/kit.js?v=eb0cbd19";
+import { play as playCues } from "./films/sound.js?v=eb0cbd19";
 export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const paint = (f) => { const r = document.documentElement.style; r.setProperty("--bg", f.bg); r.setProperty("--ink", f.ink); document.querySelector('meta[name="theme-color"]')?.setAttribute("content", f.bg); };
 // how long sound takes to reach the ear: about a fifth of a second on wireless headphones. Capped, in case a device reports nonsense.
@@ -16,8 +16,8 @@ export class Player extends EventTarget {
   size() { const c = this.canvas, w = Math.min(TALL ? 1080 : 1920, Math.round(c.clientWidth * Math.min(2, devicePixelRatio || 1))), h = Math.round((w * VIEW.h) / VIEW.w); if (w && (w !== c.width || h !== c.height)) { c.width = w; c.height = h; this.draw(); } }
   // when each film starts, and the end. A film that follows the song takes all the sound the others leave, so the video is as long as the sound.
   get edges() {
-    if (this.key !== song.id || this.of !== this.list || this.had !== vals.beats.pics || this.match !== (matched() && (vals.beats.noball ? 2 : 1))) {
-      this.key = song.id; this.of = this.list; this.had = vals.beats.pics; this.match = matched() && (vals.beats.noball ? 2 : 1); const L = this.list, n = L.filter((f) => f.joins).length, rest = (L.length - n) * DUR; let t = 0, each = !song.to ? DUR : rest ? Math.max(DUR, (clip() - rest) / n) : clip() / n;
+    if (this.key !== song.id || this.of !== this.list || this.had !== vals.beats.pics || this.match !== (matched() && (vals.beats.noball ? 2 : 1) + (vals.beats.each ? 2 : 0))) {
+      this.key = song.id; this.of = this.list; this.had = vals.beats.pics; this.match = matched() && (vals.beats.noball ? 2 : 1) + (vals.beats.each ? 2 : 0); const L = this.list, n = L.filter((f) => f.joins).length, rest = (L.length - n) * DUR; let t = 0, each = !song.to ? DUR : rest ? Math.max(DUR, (clip() - rest) / n) : clip() / n;
       this.cuts = [0, ...L.map((f, i) => { if (f.joins && this.match && !L[i - 1]?.joins) { let z = i; while (L[z + 1]?.joins) z++; each = need(t) / (z - i + 1); } return (t += f.joins ? each : DUR); })];
     } return this.cuts; }
   get length() { return this.edges[this.list.length]; }

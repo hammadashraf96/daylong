@@ -49,7 +49,7 @@ Every template also takes a background colour, a disc colour, and your music or 
 
 ## Beats
 
-The timeline in the editor ([timeline.js](timeline.js)) crops the sound, adds pictures in bulk, puts them in order (drag, buttons, or Alt and an arrow key) and sets how each one comes in, how it looks, its zoom or fit, and how long it stays. Pictures can repeat, or show once each, spread over the whole sound. Or the music can fit the pictures: one per beat, ending after the last. The ball can be removed. The video is as long as the part of the sound you keep.
+The timeline in the editor ([timeline.js](timeline.js)) crops the sound, adds pictures in bulk, puts them in order (drag, buttons, or Alt and an arrow key) and sets how each one comes in, how it looks, its zoom or fit, and how long it stays. Pictures can repeat, or show once each, spread over the whole sound. Or the music can fit the pictures: one per beat, ending after the last. Or one picture on every beat, whatever else is set. The ball can be removed. The video is as long as the part of the sound you keep.
 
 The [beat finder](https://hammadashraf96.github.io/daylong/beats.html) takes a song from your device, marks every beat, and lets you check them by ear, tap to correct them, and download times and frame numbers. The song is not uploaded. [Photos on the beat](films/beats.js) uses the same code ([beat.js](beat.js)). Put that template in several times in a row for a longer video.
 
