@@ -1,20 +1,26 @@
-import { TALL, CX, CY, R, YELLOW, vals, song, E, TAU, clamp, lerp, seg, mix, fill, rr, circle, line, inkOn, measure, fitText, pic, disc } from "./kit.js?v=1cdc2815";
+import { TALL, CX, CY, R, YELLOW, vals, song, clip, E, TAU, clamp, lerp, seg, mix, fill, rr, circle, line, inkOn, measure, fitText, pic, disc } from "./kit.js?v=f92608c7";
 // Photos change on the beats of the customer's song. Without a song it plays its own drum loop.
 // Several of these in a row are one long film: `song.at` is how far this one starts into the run, `song.len` how long the run is.
-const PICS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => "p" + n), CLOSE = 0.85, HOW = ["punch", "right", "bands", "up", "hole", "left"];
+const CLOSE = 0.85, HOW = ["punch", "right", "bands", "up", "hole", "left"];
+// what a customer can choose for each picture: how it comes in, and how it looks while it shows
+export const INS = { auto: "Automatic", punch: "Zoom in", pop: "Grow from the middle", right: "Slide from the right", left: "Slide from the left", up: "Slide from below", down: "Slide from above", bands: "Strips", hole: "Circle", four: "Four at once", spin: "Spin", fade: "Fade", flash: "Flash", cut: "Straight cut" };
+export const LOOKS = { none: "Normal", bw: "Black and white", tint: "Tinted with the disc colour", shake: "Shake on each beat", near: "Slow zoom in", away: "Slow zoom out", calm: "Hold still" };
+const PLAIN = { in: "auto", look: "none", hold: 1 };
 const SETS = [["#F2A65A", "#EE6C4D", "#3D405B"], ["#3A86A8", "#8ECAE6", "#F4F1DE"], ["#6A994E", "#386641", "#F2E8CF"], ["#7B2D5B", "#C9527A", "#FFD6BA"], ["#264653", "#2A9D8F", "#E9C46A"], ["#4A4E8C", "#9A8FC4", "#F2E9E4"], ["#D1495B", "#EDAE49", "#00798C"], ["#1D3557", "#457B9D", "#F1FAEE"]];
 let memo = { key: "" };
 // every beat of the run in its own time: { t, s (how hard), cut (photo number, or none), how, big }
 export const plan = () => {
-  const have = PICS.filter((k) => vals.beats[k]), n = have.length || PICS.length, key = [song.id, song.from, song.start, song.len, vals.beats.calm, n].join(); if (memo.key === key) return memo;
-  const base = song.from + song.start, beats = []; for (let lap = Math.floor(base / song.dur); lap * song.dur < base + song.len; lap++) for (const [t, s] of song.beats) { const x = t + lap * song.dur - base; if (x > 0.3 && x < song.len - CLOSE - 0.15) beats.push({ t: x, s }); }
+  const have = vals.beats.pics || [], n = have.length || SETS.length, key = [song.id, song.start, song.len, vals.beats.calm].join(); if (memo.key === key && memo.have === have) return memo;
+  const base = song.start, C = clip(), kept = song.beats.filter(([t]) => t >= song.from && t < song.from + C), beats = []; for (let lap = Math.floor(base / C); lap * C < base + song.len; lap++) for (const [t, s] of kept) { const x = t - song.from + lap * C - base; if (x > 0.3 && x < song.len - CLOSE - 0.15) beats.push({ t: x, s }); }
   if (!beats.length || beats[0].t > 0.95) beats.unshift({ t: 0.5, s: 0.5 });
-  const gaps = beats.slice(1).map((b, i) => b.t - beats[i].t).sort((a, b) => a - b), gap = gaps[gaps.length >> 1] || 0.5, least = Math.max(0.36, gap * (vals.beats.calm ? 1.9 : 0.9)), hard = beats.map((b) => b.s).sort((a, b) => b - a)[Math.floor(beats.length / 5)] ?? 1; let last = -9, big = -9, k = 0, h = 0;
+  const gaps = beats.slice(1).map((b, i) => b.t - beats[i].t).sort((a, b) => a - b), gap = gaps[gaps.length >> 1] || 0.5, least = Math.max(0.36, gap * (vals.beats.calm ? 1.9 : 0.9)), hard = beats.map((b) => b.s).sort((a, b) => b - a)[Math.floor(beats.length / 5)] ?? 1; let last = -9, big = -9, k = 0, h = 0, wait = 0, room = 0;
   // never two photos closer than 0.36 s, and never two flashes closer than a second: faster can make people ill
-  for (const b of beats) { if (b.t - last < least) continue; last = b.t; b.cut = k; b.how = k ? HOW[h++ % HOW.length] : "first"; if (k && b.s >= hard && b.s > 0 && b.t - big > 1.4) { b.big = true; big = b.t; if (n > 3 && h % 2) b.how = "four"; } k++; }
+  for (const b of beats) { if (b.t - last < least) continue; last = b.t; if (wait > 0) { wait--; continue; } const o = have[k % n] || PLAIN, auto = o.in === "auto"; wait = o.hold - 1; b.cut = k; b.how = !k ? "first" : auto ? HOW[h++ % HOW.length] : o.in; if (k && ((auto && b.s >= hard && b.s > 0) || o.in === "flash") && b.t - big > 1.4) { b.big = true; big = b.t; if (auto && n > 3 && h % 2) b.how = "four"; } k++; }
+  // how many pictures fit: what the chosen ones take, then one change each
+  last = -9; let c = 0; for (const b of beats) { if (b.t - last < least) continue; last = b.t; if (c > 0) { c--; continue; } c = (have[room]?.hold || 1) - 1; room++; }
   // words in groups short enough to read at a glance
-  const lines = []; for (let lap = Math.floor(base / song.dur); lap * song.dur < base + song.len; lap++) for (const [a, z, w] of song.words) { const s = a + lap * song.dur - base, e = z + lap * song.dur - base; if (e < 0.6 || s > song.len - CLOSE) continue; const l = lines[lines.length - 1]; if (l && s - l.end < 0.7 && l.words.length < 4 && l.text.length + w.length < 22 && !/[.,!?;:]$/.test(l.text)) { l.words.push([s, w]); l.text += " " + w; l.end = e; } else lines.push({ from: s, end: e, text: w, words: [[s, w]] }); }
-  return (memo = { key, beats, cuts: beats.filter((b) => b.how), lines, have, n });
+  const lines = []; for (let lap = Math.floor(base / C); lap * C < base + song.len; lap++) for (const [a, z, w] of song.words) { if (z <= song.from || a >= song.from + C) continue; const s = a - song.from + lap * C - base, e = z - song.from + lap * C - base; if (e < 0.6 || s > song.len - CLOSE) continue; const l = lines[lines.length - 1]; if (l && s - l.end < 0.7 && l.words.length < 4 && l.text.length + w.length < 22 && !/[.,!?;:]$/.test(l.text)) { l.words.push([s, w]); l.text += " " + w; l.end = e; } else lines.push({ from: s, end: e, text: w, words: [[s, w]] }); }
+  return (memo = { key, beats, cuts: beats.filter((b) => b.how), lines, have, n, room, end: song.len - 0.3 });
 };
 // stand-in pictures, each one different so the changes can be seen
 const scene = (c, i, x, y, w, h) => {
@@ -27,14 +33,14 @@ const scene = (c, i, x, y, w, h) => {
 };
 export default {
   id: "beats", title: "Photos on the beat", poster: 3.22, joins: true,
-  note: "Add your photos and a song. The beats are found for you, and the photos change on them. The hardest beats get the biggest moves, and the disc bounces in time.",
-  fields: [...PICS.map((key, i) => ({ key, type: "image", label: `Photo ${i + 1}`, get at() { const P = plan(), c = P.cuts[Math.max(0, P.have.indexOf(key)) + (P.have.includes(key) ? 0 : i)]; return c && c.t < 7 ? c.t + 0.32 : 3.22; } })), { key: "title", type: "text", label: "Title", max: 32, value: "Your title" }, { key: "calm", type: "check", label: "Calmer: change the photo on every second beat", value: false }, { key: "bg", type: "color", label: "Background", value: "#2B1B3D" }],
+  note: "Add your photos and a song, as many and as long as you like. The beats are found for you, and the photos change on them. Choose an effect for each one, or leave it to the song. The hardest beats get the biggest moves, and the disc bounces in time.",
+  fields: [{ key: "pics", type: "images", label: "Pictures", value: [] }, { key: "title", type: "text", label: "Title", max: 32, value: "Your title" }, { key: "calm", type: "check", label: "Calmer: change the photo on every second beat", value: false }, { key: "bg", type: "color", label: "Background", value: "#2B1B3D" }],
   get bg() { return vals.beats.bg; }, get ink() { return inkOn(vals.beats.bg); },
   // the customer's song brings its own drums
   get cues() { return song.own ? [] : Array.from({ length: 15 }, (_, i) => i * 0.5 + 0.5).flatMap((t, i) => [[t, "thud", i % 2 ? 150 : 72, i % 2 ? 0.45 : 0.9], [t + 0.25, "hiss", 7000, 0.35], ...(i % 2 ? [[t, "hiss", 2400, 0.8]] : []), ...[0, 0.25].map((d, k) => [t + d, "pluck", [131, 131, 156, 175, 131, 131, 196, 175][(i * 2 + k) % 8], 0.5])]); },
   draw(c, t) {
     const v = vals.beats, P = plan(), T = t + song.at, L = song.len, X = TALL ? 240 : 0, Y = TALL ? -740 : 0, FW = TALL ? 1440 : 1920, FH = TALL ? 2560 : 1080, start = P.cuts[0].t, ink = inkOn(v.bg); fill(c, v.bg);
-    const art = (n, x, y, w, h) => (P.have.length ? pic(c, v[P.have[n % P.n]], x, y, w, h) : scene(c, n % P.n, x, y, w, h));
+    const art = (n, x, y, w, h) => (P.have.length ? pic(c, P.have[n % P.n].im, x, y, w, h) : scene(c, n % P.n, x, y, w, h));
     let i = -1, b = -1; while (P.cuts[i + 1]?.t <= T) i++; while (P.beats[b + 1]?.t <= T) b++;
     const now = P.cuts[i], beat = P.beats[b], next = P.beats[b + 1], close = seg(T, L - CLOSE, L - 0.3, E.io), open = seg(T, start, start + 0.42, E.out);
     if (now && close < 1) {
@@ -42,18 +48,22 @@ export default {
       const far = TALL ? 1500 : 1120; c.save(); if (open < 1 || close > 0) { c.beginPath(); c.arc(CX, CY, lerp(lerp(R, far, open), R * 0.9, close), 0, TAU); c.clip(); }
       const since = T - beat.t, wait = clamp((T - now.t) / ((P.cuts[i + 1]?.t ?? L) - now.t)), hit = Math.exp(-since * 9) * (0.4 + beat.s * 0.6), side = i % 2 ? 1 : -1, big = now.big ? Math.exp(-(T - now.t) * 7) : 0;
       // every photo drifts while it waits and jumps a little on each beat
-      const shot = (n, dx = 0, dy = 0, z = 1) => { c.save(); c.translate(X + FW / 2 + dx, Y + FH / 2 + dy); if (big) c.rotate(Math.sin((T - now.t) * 40) * big * 0.012); const k = z * (1.045 + wait * 0.05 + hit * 0.05); c.scale(k, k); c.translate(side * (wait - 0.5) * FW * 0.018, 0); art(n, -FW / 2, -FH / 2, FW, FH); c.restore(); };
+      const shot = (n, dx = 0, dy = 0, z = 1, rot = 0) => { const look = (P.have[n % P.n] || PLAIN).look, w = n === now.cut ? wait : 1; c.save(); c.translate(X + FW / 2 + dx, Y + FH / 2 + dy); if (rot) c.rotate(rot); if (big) c.rotate(Math.sin((T - now.t) * 40) * big * 0.012); if (look === "shake") { const s = Math.exp(-since * 7); c.translate(Math.sin(since * 61) * s * 34, Math.cos(since * 47) * s * 26); } const k = z * (look === "calm" ? 1 : look === "near" ? 1.06 + w * 0.22 : look === "away" ? 1.28 - w * 0.22 : 1.045 + wait * 0.05 + hit * 0.05) * (look === "shake" ? 1.06 : 1); c.scale(k, k); if (look !== "calm") c.translate(side * (wait - 0.5) * FW * 0.018, 0); art(n, -FW / 2, -FH / 2, FW, FH); if (look === "bw" || look === "tint") { c.globalCompositeOperation = "saturation"; c.fillStyle = "#808080"; c.fillRect(-FW / 2, -FH / 2, FW, FH); if (look === "tint") { c.globalCompositeOperation = "multiply"; c.fillStyle = YELLOW; c.fillRect(-FW / 2, -FH / 2, FW, FH); } } c.restore(); };
       // four at once, one after the other
       const four = (n, t0, w, dx = 0, dy = 0) => { for (let k = 0; k < 4; k++) { const o = seg(T, t0 + k * 0.03, t0 + 0.22 + k * 0.03, E.expo); if (o <= 0) continue; const tw = FW / 2, th = FH / 2, z = o * (1 + hit * 0.03) * (1.02 + w * 0.05); c.save(); c.translate(X + dx + tw * ((k % 2) + 0.5), Y + dy + th * ((k >> 1) + 0.5)); c.beginPath(); c.rect((-tw / 2) * o, (-th / 2) * o, tw * o, th * o); c.clip(); c.scale(z, z); art(n + k, -tw / 2, -th / 2, tw, th); c.restore(); } };
       const was = P.cuts[i - 1], back = (dx, dy) => (was.how === "four" ? four(was.cut, was.t, 1, dx, dy) : shot(now.cut - 1, dx, dy));
       const p = seg(T, now.t, now.t + 0.3, E.expo), q = 1 - p, n = now.cut;
-      if (p >= 1 && now.how !== "four") shot(n);
+      if (T - now.t > 0.36 && now.how !== "four") shot(n);
       else if (now.how === "first") shot(n, 0, 0, 1 + q * 0.25);
       else if (now.how === "punch") shot(n, 0, 0, 1 + q * 0.45);
-      else if (now.how === "right" || now.how === "left" || now.how === "up") { const d = now.how === "left" ? -1 : 1, up = now.how === "up"; back(up ? 0 : -d * p * FW, up ? -p * FH : 0); /* a few faint copies behind it read as speed */ for (let k = 3; k >= 0; k--) { c.globalAlpha = k ? 0.3 : 1; const o = q + k * 0.09 * q; shot(n, up ? 0 : d * o * FW * 1.06, up ? o * FH * 1.06 : 0); } c.globalAlpha = 1; }
+      else if (/^(right|left|up|down)$/.test(now.how)) { const d = /left|down/.test(now.how) ? -1 : 1, up = /up|down/.test(now.how); back(up ? 0 : -d * p * FW, up ? -d * p * FH : 0); /* a few faint copies behind it read as speed */ for (let k = 3; k >= 0; k--) { c.globalAlpha = k ? 0.3 : 1; const o = q + k * 0.09 * q; shot(n, up ? 0 : d * o * FW * 1.06, up ? d * o * FH * 1.06 : 0); } c.globalAlpha = 1; }
       else if (now.how === "bands") { back(); for (let k = 0; k < 4; k++) { const o = 1 - seg(T, now.t + k * 0.025, now.t + 0.24 + k * 0.025, E.expo), w = FW / 4; c.save(); c.beginPath(); c.rect(X + k * w, Y + (k % 2 ? 1 : -1) * o * FH, w + 1, FH); c.clip(); shot(n, 0, (k % 2 ? 1 : -1) * o * FH); c.restore(); } }
       else if (now.how === "hole") { back(); c.save(); c.beginPath(); c.arc(CX, CY, p * far, 0, TAU); c.clip(); shot(n, 0, 0, 1 + q * 0.2); c.restore(); }
-      else { back(); four(n, now.t, wait); }
+      else if (now.how === "pop") { back(); shot(n, 0, 0, Math.max(0.01, seg(T, now.t, now.t + 0.34, E.back))); }
+      else if (now.how === "spin") { back(); shot(n, 0, 0, 1 + q * 0.9, q * -1.1); }
+      else if (now.how === "fade") { back(); c.globalAlpha = seg(T, now.t, now.t + 0.3, E.lin); shot(n); c.globalAlpha = 1; }
+      else if (now.how === "four") { back(); four(n, now.t, wait); }
+      else shot(n);
       if (now.big) { c.globalAlpha = 0.4 * Math.exp(-(T - now.t) * 11); fill(c, YELLOW); c.globalAlpha = 1; }
       c.restore();
     }

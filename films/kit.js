@@ -11,9 +11,11 @@ export let YELLOW = "#FFC83D";
 // What a customer can change, by film id. Films read this while drawing; index.js sets the starting values from each film's `fields`.
 export const vals = {};
 // The song the "beats" film follows. beats: [[second, how hard 0 to 1], ...], words: [[start, end, word], ...], from: where in the song the video starts.
+// to: where the kept part ends; 0 in files saved before the sound could be cropped, whose films all last 8 seconds.
 // at, start, len: where the film being drawn sits in its run of films, set by the player. Until there is a song, a steady 120 a minute.
 const STEADY = Array.from({ length: 192 }, (_, i) => [i / 2, [1, 0.3, 0.6, 0.3, 0.8, 0.3, 0.6, 0.5][(i + 7) % 8]]);
-export const song = { id: 0, own: false, beats: STEADY, words: [], dur: 96, from: 0, at: 0, start: 0, len: 8 };
+export const song = { id: 0, own: false, beats: STEADY, words: [], dur: 96, from: 0, to: 0, at: 0, start: 0, len: 8 };
+export const clip = () => (song.to || song.dur) - song.from; // seconds of sound that are kept
 export const setSong = (o) => { Object.assign(song, o, { id: song.id + 1 }); if (!song.beats.length) Object.assign(song, { beats: STEADY, dur: 96 }); };
 export const setDisc = (hex) => { YELLOW = hex; };
 export const TAU = Math.PI * 2;
