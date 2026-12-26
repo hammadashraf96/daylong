@@ -1,5 +1,5 @@
 // A customer's version: which films, and what goes in each placeholder (see `fields` in films/*.js).
-import { byId } from "./films/index.js?v=638f4e3b"; import { INS, LOOKS } from "./films/beats.js?v=638f4e3b"; import { vals, setDisc, setTall, setSong } from "./films/kit.js?v=638f4e3b";
+import { byId } from "./films/index.js?v=0e00cbb8"; import { INS, LOOKS } from "./films/beats.js?v=0e00cbb8"; import { vals, setDisc, setTall, setSong } from "./films/kit.js?v=0e00cbb8";
 const START = ["words", "photos", "quote", "logo"], DISC = "#FFC83D";
 export const first = (d) => d.value ?? "";
 const ok = {
