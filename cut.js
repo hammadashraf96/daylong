@@ -1,5 +1,5 @@
-import { byId } from "./films/index.js"; import { DUR, vals } from "./films/kit.js"; import { Player, wire, paint, still } from "./player.js";
-import { clean, films, fill, first, fonts, loadImage, loadImages, loadMusic } from "./template.js";
+import { byId } from "./films/index.js?v=550afd4e"; import { DUR, vals } from "./films/kit.js?v=550afd4e"; import { Player, wire, paint, still } from "./player.js?v=550afd4e";
+import { clean, films, fill, first, fonts, loadImage, loadImages, loadMusic } from "./template.js?v=550afd4e";
 const $ = (s) => document.querySelector(s), MAX = 12, strip = $("#strip"), form = $("#slots"), F = form.elements, SITE = "https://hammadashraf96.github.io/daylong/";
 // a link carries the order, words and colours; pictures and sound only travel in the saved file
 const q = new URLSearchParams(location.search), read = () => { const r = { v: {} }; for (const [k, x] of q) { const [id, key] = k.split("."); if (!key) r[k] = x; else if (Object.hasOwn(byId, id)) (r.v[id] ??= {})[key] = byId[id].fields?.some((d) => d.key === key && d.type === "check") ? x === "1" : x; } r.cut = q.get("cut")?.split("."); return clean(r); };
