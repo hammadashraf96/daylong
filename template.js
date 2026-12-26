@@ -1,10 +1,10 @@
 // A customer's version: which films, and what goes in each placeholder (see `fields` in films/*.js).
-import { byId } from "./films/index.js?v=f92608c7"; import { INS, LOOKS } from "./films/beats.js?v=f92608c7"; import { vals, setDisc, setTall, setSong } from "./films/kit.js?v=f92608c7";
+import { byId } from "./films/index.js?v=638f4e3b"; import { INS, LOOKS } from "./films/beats.js?v=638f4e3b"; import { vals, setDisc, setTall, setSong } from "./films/kit.js?v=638f4e3b";
 const START = ["words", "photos", "quote", "logo"], DISC = "#FFC83D";
 export const first = (d) => d.value ?? "";
 const ok = {
   text: (x, d) => (typeof x === "string" ? x.slice(0, d.max) : first(d)), word: (x, d) => (typeof x === "string" ? x : first(d)).toUpperCase().replace(/[^A-Z0-9 ]/g, "").slice(0, d.max),
-  color: (x, d) => (/^#[0-9a-f]{6}$/i.test(x) ? x : first(d)), check: (x, d) => (typeof x === "boolean" ? x : !!d.value), images: (x) => (Array.isArray(x) ? x : []).filter((q) => q && typeof q === "object" && ok.image(q.src)).slice(0, 600).map((q) => ({ src: q.src, in: Object.hasOwn(INS, q.in) ? q.in : "auto", look: Object.hasOwn(LOOKS, q.look) ? q.look : "none", hold: [1, 2, 3, 4, 8].includes(q.hold) ? q.hold : 1 })),
+  color: (x, d) => (/^#[0-9a-f]{6}$/i.test(x) ? x : first(d)), check: (x, d) => (typeof x === "boolean" ? x : !!d.value), images: (x) => (Array.isArray(x) ? x : []).filter((q) => q && typeof q === "object" && ok.image(q.src)).slice(0, 600).map((q) => ({ src: q.src, in: Object.hasOwn(INS, q.in) ? q.in : "auto", look: Object.hasOwn(LOOKS, q.look) ? q.look : "none", hold: [1, 2, 3, 4, 8].includes(q.hold) ? q.hold : 1, fit: q.fit === true, zoom: num(q.zoom, 3) && q.zoom >= 0.5 ? q.zoom : 1 })),
   image: (x) => (typeof x === "string" && x.startsWith("data:image/") ? x : ""),
 };
 // Files and links come from anywhere, so every field is checked before it is used.
