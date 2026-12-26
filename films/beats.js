@@ -1,4 +1,4 @@
-import { TALL, CX, CY, R, YELLOW, vals, song, E, TAU, clamp, lerp, seg, mix, fill, rr, circle, line, inkOn, measure, fitText, pic, disc } from "./kit.js?v=d758a2c9";
+import { TALL, CX, CY, R, YELLOW, vals, song, E, TAU, clamp, lerp, seg, mix, fill, rr, circle, line, inkOn, measure, fitText, pic, disc } from "./kit.js?v=1cdc2815";
 // Photos change on the beats of the customer's song. Without a song it plays its own drum loop.
 // Several of these in a row are one long film: `song.at` is how far this one starts into the run, `song.len` how long the run is.
 const PICS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => "p" + n), CLOSE = 0.85, HOW = ["punch", "right", "bands", "up", "hole", "left"];
@@ -28,7 +28,7 @@ const scene = (c, i, x, y, w, h) => {
 export default {
   id: "beats", title: "Photos on the beat", poster: 3.22, joins: true,
   note: "Add your photos and a song. The beats are found for you, and the photos change on them. The hardest beats get the biggest moves, and the disc bounces in time.",
-  fields: [...PICS.map((key, i) => ({ key, type: "image", label: `Photo ${i + 1}`, get at() { const c = plan().cuts[i]; return c && c.t < 7 ? c.t + 0.32 : 3.22; } })), { key: "title", type: "text", label: "Title", max: 32, value: "Your title" }, { key: "calm", type: "check", label: "Calmer: change the photo on every second beat", value: false }, { key: "bg", type: "color", label: "Background", value: "#2B1B3D" }],
+  fields: [...PICS.map((key, i) => ({ key, type: "image", label: `Photo ${i + 1}`, get at() { const P = plan(), c = P.cuts[Math.max(0, P.have.indexOf(key)) + (P.have.includes(key) ? 0 : i)]; return c && c.t < 7 ? c.t + 0.32 : 3.22; } })), { key: "title", type: "text", label: "Title", max: 32, value: "Your title" }, { key: "calm", type: "check", label: "Calmer: change the photo on every second beat", value: false }, { key: "bg", type: "color", label: "Background", value: "#2B1B3D" }],
   get bg() { return vals.beats.bg; }, get ink() { return inkOn(vals.beats.bg); },
   // the customer's song brings its own drums
   get cues() { return song.own ? [] : Array.from({ length: 15 }, (_, i) => i * 0.5 + 0.5).flatMap((t, i) => [[t, "thud", i % 2 ? 150 : 72, i % 2 ? 0.45 : 0.9], [t + 0.25, "hiss", 7000, 0.35], ...(i % 2 ? [[t, "hiss", 2400, 0.8]] : []), ...[0, 0.25].map((d, k) => [t + d, "pluck", [131, 131, 156, 175, 131, 131, 196, 175][(i * 2 + k) % 8], 0.5])]); },
@@ -43,14 +43,17 @@ export default {
       const since = T - beat.t, wait = clamp((T - now.t) / ((P.cuts[i + 1]?.t ?? L) - now.t)), hit = Math.exp(-since * 9) * (0.4 + beat.s * 0.6), side = i % 2 ? 1 : -1, big = now.big ? Math.exp(-(T - now.t) * 7) : 0;
       // every photo drifts while it waits and jumps a little on each beat
       const shot = (n, dx = 0, dy = 0, z = 1) => { c.save(); c.translate(X + FW / 2 + dx, Y + FH / 2 + dy); if (big) c.rotate(Math.sin((T - now.t) * 40) * big * 0.012); const k = z * (1.045 + wait * 0.05 + hit * 0.05); c.scale(k, k); c.translate(side * (wait - 0.5) * FW * 0.018, 0); art(n, -FW / 2, -FH / 2, FW, FH); c.restore(); };
+      // four at once, one after the other
+      const four = (n, t0, w, dx = 0, dy = 0) => { for (let k = 0; k < 4; k++) { const o = seg(T, t0 + k * 0.03, t0 + 0.22 + k * 0.03, E.expo); if (o <= 0) continue; const tw = FW / 2, th = FH / 2, z = o * (1 + hit * 0.03) * (1.02 + w * 0.05); c.save(); c.translate(X + dx + tw * ((k % 2) + 0.5), Y + dy + th * ((k >> 1) + 0.5)); c.beginPath(); c.rect((-tw / 2) * o, (-th / 2) * o, tw * o, th * o); c.clip(); c.scale(z, z); art(n + k, -tw / 2, -th / 2, tw, th); c.restore(); } };
+      const was = P.cuts[i - 1], back = (dx, dy) => (was.how === "four" ? four(was.cut, was.t, 1, dx, dy) : shot(now.cut - 1, dx, dy));
       const p = seg(T, now.t, now.t + 0.3, E.expo), q = 1 - p, n = now.cut;
       if (p >= 1 && now.how !== "four") shot(n);
       else if (now.how === "first") shot(n, 0, 0, 1 + q * 0.25);
       else if (now.how === "punch") shot(n, 0, 0, 1 + q * 0.45);
-      else if (now.how === "right" || now.how === "left" || now.how === "up") { const d = now.how === "left" ? -1 : 1, up = now.how === "up"; shot(n - 1, up ? 0 : -d * p * FW, up ? -p * FH : 0); /* a few faint copies behind it read as speed */ for (let k = 3; k >= 0; k--) { c.globalAlpha = k ? 0.3 : 1; const o = q + k * 0.09 * q; shot(n, up ? 0 : d * o * FW * 1.06, up ? o * FH * 1.06 : 0); } c.globalAlpha = 1; }
-      else if (now.how === "bands") { shot(n - 1); for (let k = 0; k < 4; k++) { const o = 1 - seg(T, now.t + k * 0.025, now.t + 0.24 + k * 0.025, E.expo), w = FW / 4; c.save(); c.beginPath(); c.rect(X + k * w, Y + (k % 2 ? 1 : -1) * o * FH, w + 1, FH); c.clip(); shot(n, 0, (k % 2 ? 1 : -1) * o * FH); c.restore(); } }
-      else if (now.how === "hole") { shot(n - 1); c.save(); c.beginPath(); c.arc(CX, CY, p * far, 0, TAU); c.clip(); shot(n, 0, 0, 1 + q * 0.2); c.restore(); }
-      else { shot(n - 1); /* four at once, one after the other */ for (let k = 0; k < 4; k++) { const o = seg(T, now.t + k * 0.03, now.t + 0.22 + k * 0.03, E.expo); if (o <= 0) continue; const w = FW / 2, h = FH / 2, z = o * (1 + hit * 0.03); c.save(); c.translate(X + w * ((k % 2) + 0.5), Y + h * ((k >> 1) + 0.5)); c.beginPath(); c.rect((-w / 2) * o, (-h / 2) * o, w * o, h * o); c.clip(); c.scale(z * (1.02 + wait * 0.05), z * (1.02 + wait * 0.05)); art(n + k, -w / 2, -h / 2, w, h); c.restore(); } }
+      else if (now.how === "right" || now.how === "left" || now.how === "up") { const d = now.how === "left" ? -1 : 1, up = now.how === "up"; back(up ? 0 : -d * p * FW, up ? -p * FH : 0); /* a few faint copies behind it read as speed */ for (let k = 3; k >= 0; k--) { c.globalAlpha = k ? 0.3 : 1; const o = q + k * 0.09 * q; shot(n, up ? 0 : d * o * FW * 1.06, up ? o * FH * 1.06 : 0); } c.globalAlpha = 1; }
+      else if (now.how === "bands") { back(); for (let k = 0; k < 4; k++) { const o = 1 - seg(T, now.t + k * 0.025, now.t + 0.24 + k * 0.025, E.expo), w = FW / 4; c.save(); c.beginPath(); c.rect(X + k * w, Y + (k % 2 ? 1 : -1) * o * FH, w + 1, FH); c.clip(); shot(n, 0, (k % 2 ? 1 : -1) * o * FH); c.restore(); } }
+      else if (now.how === "hole") { back(); c.save(); c.beginPath(); c.arc(CX, CY, p * far, 0, TAU); c.clip(); shot(n, 0, 0, 1 + q * 0.2); c.restore(); }
+      else { back(); four(n, now.t, wait); }
       if (now.big) { c.globalAlpha = 0.4 * Math.exp(-(T - now.t) * 11); fill(c, YELLOW); c.globalAlpha = 1; }
       c.restore();
     }

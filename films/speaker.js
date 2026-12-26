@@ -1,4 +1,4 @@
-import { TALL, CX, CY, vals, R, YELLOW, E, TAU, lerp, seg, ring, fill, rr, inkOn, rise, para, fitText, measure, pic, disc } from "./kit.js?v=d758a2c9";
+import { TALL, CX, CY, vals, R, YELLOW, E, TAU, lerp, seg, ring, fill, rr, inkOn, rise, para, fitText, measure, pic, disc } from "./kit.js?v=1cdc2815";
 export default {
   id: "speaker", title: "Meet the speaker", poster: 3.6,
   note: "The disc swells into a halo behind a portrait. For talks, podcasts, teams and classes.",
