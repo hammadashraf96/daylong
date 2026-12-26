@@ -1,5 +1,5 @@
 // A customer's version: which films, and what goes in each placeholder (see `fields` in films/*.js).
-import { byId } from "./films/index.js?v=77aee419"; import { vals, setDisc, setTall } from "./films/kit.js?v=77aee419";
+import { byId } from "./films/index.js?v=d758a2c9"; import { vals, setDisc, setTall, setSong } from "./films/kit.js?v=d758a2c9";
 const START = ["words", "photos", "quote", "logo"], DISC = "#FFC83D";
 export const first = (d) => d.value ?? "";
 const ok = {
@@ -7,17 +7,20 @@ const ok = {
   color: (x, d) => (/^#[0-9a-f]{6}$/i.test(x) ? x : first(d)), check: (x, d) => (typeof x === "boolean" ? x : !!d.value), image: (x) => (typeof x === "string" && x.startsWith("data:image/") ? x : ""),
 };
 // Files and links come from anywhere, so every field is checked before it is used.
+const num = (x, max) => Number.isFinite(x) && x >= 0 && x <= max, row = (x, n) => (Array.isArray(x) ? x : []).filter((b) => Array.isArray(b) && b.length === n && num(b[0], 3600) && num(b[1], 3600)).sort((a, b) => a[0] - b[0]).slice(0, 6000);
 export const clean = (raw) => {
   const r = raw && typeof raw === "object" ? raw : {}, cut = (Array.isArray(r.cut) ? r.cut : []).filter((k) => typeof k === "string" && Object.hasOwn(byId, k)).slice(0, 12), v = {};
   // the first saved files and links kept these three films' fields at the top level
   for (const f of Object.values(byId)) if (f.fields) v[f.id] = Object.fromEntries(f.fields.map((d) => [d.key, ok[d.type](r.v?.[f.id]?.[d.key] ?? (/^(card|noon|bus)$/.test(f.id) ? r[d.key] : undefined), d)]));
-  return { cut: cut.length ? cut : [...START], disc: ok.color(r.disc, { value: DISC }), fx: r.fx !== false, tall: r.tall === true || r.tall === "1", music: typeof r.music === "string" && r.music.startsWith("data:audio/") ? r.music : "", v };
+  return { cut: cut.length ? cut : [...START], disc: ok.color(r.disc, { value: DISC }), fx: r.fx !== false, tall: r.tall === true || r.tall === "1", music: typeof r.music === "string" && r.music.startsWith("data:audio/") ? r.music : "", dur: num(r.dur, 3600) && r.dur > 0.5 ? r.dur : 96, from: num(r.from, 3600) ? r.from : 0, beats: row(r.beats, 2).map(([t, s]) => [t, Math.min(1, s)]), words: row(r.words, 3).filter((w) => typeof w[2] === "string" && w[2]).map(([a, b, w]) => [a, b, w.slice(0, 40)]), v };
 };
 export const films = (s) => s.cut.map((k) => byId[k]);
 export const loadImage = (url) => new Promise((yes, no) => { if (!url) return yes(null); const i = new Image(); i.onload = () => (i.width && i.height ? yes(i) : no(new Error("empty picture"))); i.onerror = () => no(new Error("unreadable picture")); i.src = url; });
 export const loadMusic = async (url) => (url ? new OfflineAudioContext(2, 1, 48000).decodeAudioData(await (await fetch(url)).arrayBuffer()) : null);
 const each = (s, f) => Object.entries(s.v).forEach(([id, v]) => byId[id].fields.forEach((d) => f(id, d, v[d.key])));
-export const fill = (s) => { setDisc(s.disc); setTall(s.tall); each(s, (id, d, x) => { if (d.type !== "image") vals[id][d.key] = x; }); };
+export const fill = (s) => { setDisc(s.disc); setTall(s.tall); setSong({ own: !!s.music, beats: s.music ? s.beats : [], words: s.words, from: s.from, dur: s.dur }); each(s, (id, d, x) => { if (d.type !== "image") vals[id][d.key] = x; }); };
 export const loadImages = (s) => { const w = []; each(s, (id, d, x) => { if (d.type === "image") w.push(loadImage(x).catch(() => null).then((i) => { vals[id][d.key] = i; })); }); return Promise.all(w); };
 // a canvas does not wait for fonts, so load them before the first still
 export const fonts = () => Promise.all([["Familjen Grotesk", "familjen-grotesk", "400 700"], ["Big Shoulders Display", "big-shoulders-800", "800"], ["Young Serif", "young-serif", "400"]].map(([n, f, weight]) => new FontFace(n, `url(${new URL(`fonts/${f}.woff2`, import.meta.url)})`, { weight }).load().then((x) => document.fonts.add(x)).catch(() => {})));
+// hands a song from the beat finder to the editor through this browser's own storage. With a value it puts it there; without, it takes it out.
+export const parcel = (value) => new Promise((yes, no) => { const o = indexedDB.open("daylong", 1); o.onupgradeneeded = () => o.result.createObjectStore("song"); o.onerror = () => no(o.error); o.onsuccess = () => { const db = o.result, tx = db.transaction("song", "readwrite"), st = tx.objectStore("song"); let r; if (value) st.put(value, 1); else { r = st.get(1); st.delete(1); } tx.oncomplete = () => { db.close(); yes(r?.result); }; tx.onerror = tx.onabort = () => no(tx.error); }; });

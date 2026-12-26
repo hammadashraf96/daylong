@@ -1,9 +1,9 @@
-import { TALL, W, H, CX, CY, R, vals, E, clamp, lerp, seg, fill, inkOn, measure, disc } from "./kit.js?v=77aee419";
+import { TALL, W, H, CX, CY, R, vals, E, clamp, lerp, seg, fill, inkOn, measure, disc } from "./kit.js?v=d758a2c9";
 const words = () => ["w1", "w2", "w3", "w4"].map((k) => vals.words[k].trim()).filter(Boolean), A = 0.75, Z = 6.5;
 export default {
   id: "words", title: "Big words", poster: 3.0,
   note: "Up to four words fill the screen, one at a time. The disc is the full stop that knocks each one out.",
-  fields: [["w1", "First word", "Fresh", 1.6], ["w2", "Second word", "Fast", 3.0], ["w3", "Third word", "Local", 4.4], ["w4", "Fourth word", "Open now", 5.9]].map(([key, label, value, at]) => ({ key, type: "text", label, max: 16, value, at })).concat([{ key: "bg", type: "color", label: "First colour", value: "#D93A24" }, { key: "bg2", type: "color", label: "Second colour", value: "#20242E", at: 3.0 }]),
+  fields: [["w1", "First word", "Fresh", 1.6], ["w2", "Second word", "Fast", 3.0], ["w3", "Third word", "Local", 4.4], ["w4", "Fourth word", "Open now", 5.9]].map(([key, label, value, at]) => ({ key, type: "text", label, max: 16, value, at })).concat([{ key: "bg", type: "color", label: "First colour", value: "#D93A24", at: 1.6 }, { key: "bg2", type: "color", label: "Second colour", value: "#20242E", at: 3.0 }]),
   get bg() { return vals.words.bg; }, get ink() { return inkOn(vals.words.bg); },
   get cues() { const n = words().length || 1, d = (Z - A) / n; return [...words().flatMap((_, i) => [[A + i * d - 0.28, "whoosh", 500, 0.3], [A + i * d + 0.05, "thud", 110, 0.7], [A + i * d + 0.3, "wood", [262, 330, 392, 523][i], 0.55]]), [Z, "whoosh", 300, 0.35], [7.2, "pluck", 392, 0.4]]; },
   draw(c, t) {

@@ -1,4 +1,4 @@
-import { FILMS } from "./films/index.js?v=77aee419"; import { DUR } from "./films/kit.js?v=77aee419"; import { Player, wire, paint, still } from "./player.js?v=77aee419";
+import { FILMS } from "./films/index.js?v=d758a2c9"; import { DUR } from "./films/kit.js?v=d758a2c9"; import { Player, wire, paint, still } from "./player.js?v=d758a2c9";
 const p = new Player(document.querySelector("canvas"), FILMS), bar = document.querySelector(".day"), sun = bar.querySelector(".sun"), B = [...bar.querySelectorAll("button")];
 p.addEventListener("film", () => { paint(p.film); B.forEach((b, i) => (i === p.index ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"))); });
 p.addEventListener("time", () => { sun.style.transform = `translateX(${(p.t / p.length) * bar.clientWidth}px)`; });
