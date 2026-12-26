@@ -73,6 +73,7 @@ These need Node 20 or newer, `npm i playwright-core`, ffmpeg, and Chrome (`CHROM
 | --- | --- |
 | `node tools/sheet.mjs <dir>` | A 24-frame contact sheet per film, and a check that first and last frames match |
 | `node tools/test.mjs <dir>` | Opens every page at desktop and phone size and uses the controls |
+| `SAFARI=1 node tools/test.mjs <dir>` | The same in WebKit, the engine Safari uses (`WEBKIT=/path` if needed). Recording is not in that build |
 | `node tools/render.mjs [film ...]` | Writes the 1080p60 videos with motion blur and sound, and the posters |
 | `node tools/render.mjs --posters` | Writes only the stills for the templates |
 

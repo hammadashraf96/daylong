@@ -1,13 +1,13 @@
 // Plays a list of films back to back on a canvas, with live sound. Time is one number, so seeking is free.
-import { TALL, VIEW, look, DUR, YELLOW, TAU } from "./films/kit.js?v=550afd4e";
-import { play as playCues } from "./films/sound.js?v=550afd4e";
+import { TALL, VIEW, look, DUR, YELLOW, TAU } from "./films/kit.js?v=77aee419";
+import { play as playCues } from "./films/sound.js?v=77aee419";
 export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const paint = (f) => { const r = document.documentElement.style; r.setProperty("--bg", f.bg); r.setProperty("--ink", f.ink); document.querySelector('meta[name="theme-color"]')?.setAttribute("content", f.bg); };
 export class Player extends EventTarget {
   constructor(canvas, list) {
     super(); Object.assign(this, { canvas, list, t: 0, playing: false, sound: false, speed: 1, fx: true, music: null, workings: false, loop: true, cur: -1, seen: true });
     this.g = canvas.getContext("2d");
-    new ResizeObserver(() => this.size()).observe(canvas);
+    new ResizeObserver(() => requestAnimationFrame(() => this.size())).observe(canvas); /* next frame: resizing inside the callback makes Safari report an error */
     new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; }).observe(canvas);
     document.addEventListener("visibilitychange", () => { if (document.hidden && this.playing) { this.pause(); this.auto = true; } else if (!document.hidden && this.auto) { this.auto = false; this.play(); } });
   }
@@ -38,13 +38,13 @@ export class Player extends EventTarget {
     if (this.seen || this.sound) { let n = this.t + dt * this.speed, wrap = false; if (n >= this.length) { if (!this.loop) { this.t = this.length - 1e-4; this.draw(); this.pause(); return; } n -= this.length; this.cur = -1; wrap = true; } this.t = n; this.draw(); if (wrap) this.tune(); }
     requestAnimationFrame(this.tick);
   };
-  play() { if (this.playing) return; if (!this.loop && this.t >= this.length - 0.01) this.t = 0; this.playing = true; this.last = performance.now(); this.cue(); this.tune(); this.say("state"); requestAnimationFrame(this.tick); }
+  play() { if (this.playing) return; if (!this.loop && this.t >= this.length - 0.01) this.t = 0; if (this.sound && this.ac.state !== "running") this.ac.resume().catch(() => {}); /* iPhones stop the sound after a call or a locked screen */ this.playing = true; this.last = performance.now(); this.cue(); this.tune(); this.say("state"); requestAnimationFrame(this.tick); }
   pause() { this.playing = false; this.hush(); this.tune(); this.say("state"); }
   toggle() { this.auto = false; this.playing ? this.pause() : this.play(); }
   seek(t) { this.t = Math.max(0, Math.min(this.length - 1e-4, t)); this.draw(); this.cue(); this.tune(); }
   hush() { if (this.bus) { const b = this.bus; b.gain.setTargetAtTime(0, this.ac.currentTime, 0.02); setTimeout(() => b.disconnect(), 200); this.bus = null; } }
   cue() { this.hush(); if (!this.sound || !this.playing || this.speed !== 1 || !this.fx) return; const off = this.t - this.index * DUR; this.bus = this.ac.createGain(); this.bus.gain.value = 0.8; this.bus.connect(this.out ?? this.ac.destination); playCues(this.ac, this.bus, this.film.cues, this.ac.currentTime - off + 0.02, off); }
-  async setSound(on) { this.sound = on; if (on) { this.ac ??= new AudioContext(); await this.ac.resume(); } this.cue(); this.tune(); this.say("state"); }
+  async setSound(on) { this.sound = on; if (on) { if (navigator.audioSession) navigator.audioSession.type = "playback"; /* or an iPhone on silent plays nothing */ this.ac ??= new AudioContext(); await this.ac.resume(); } this.cue(); this.tune(); this.say("state"); }
   // the customer's own track runs under the whole cut, from the matching point
   tune() { this.song?.stop(); this.song = null; if (!this.music || !this.sound || !this.playing) return; const s = this.ac.createBufferSource(), g = this.ac.createGain(); g.gain.value = 0.7; s.buffer = this.music; s.loop = true; s.connect(g).connect(this.out ?? this.ac.destination); s.start(0, this.t % this.music.duration); this.song = s; }
 }
