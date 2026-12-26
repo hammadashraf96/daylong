@@ -1,8 +1,8 @@
-import bus from "./bus.js?v=293ac218"; import egg from "./egg.js?v=293ac218"; import stairs from "./stairs.js?v=293ac218"; import noon from "./noon.js?v=293ac218";
-import soon from "./soon.js?v=293ac218"; import home from "./home.js?v=293ac218"; import rain from "./rain.js?v=293ac218"; import lights from "./lights.js?v=293ac218";
-import logo from "./logo.js?v=293ac218"; import words from "./words.js?v=293ac218"; import photos from "./photos.js?v=293ac218"; import speaker from "./speaker.js?v=293ac218"; import numbers from "./numbers.js?v=293ac218"; import quote from "./quote.js?v=293ac218";
-import sale from "./sale.js?v=293ac218"; import ticket from "./ticket.js?v=293ac218"; import count from "./count.js?v=293ac218"; import app from "./app.js?v=293ac218"; import beats from "./beats.js?v=293ac218"; import card from "./card.js?v=293ac218";
-import { vals, keys, E, CX, CY } from "./kit.js?v=293ac218";
+import bus from "./bus.js?v=daf11c47"; import egg from "./egg.js?v=daf11c47"; import stairs from "./stairs.js?v=daf11c47"; import noon from "./noon.js?v=daf11c47";
+import soon from "./soon.js?v=daf11c47"; import home from "./home.js?v=daf11c47"; import rain from "./rain.js?v=daf11c47"; import lights from "./lights.js?v=daf11c47";
+import logo from "./logo.js?v=daf11c47"; import words from "./words.js?v=daf11c47"; import photos from "./photos.js?v=daf11c47"; import speaker from "./speaker.js?v=daf11c47"; import numbers from "./numbers.js?v=daf11c47"; import quote from "./quote.js?v=daf11c47";
+import sale from "./sale.js?v=daf11c47"; import ticket from "./ticket.js?v=daf11c47"; import count from "./count.js?v=daf11c47"; import app from "./app.js?v=daf11c47"; import beats from "./beats.js?v=daf11c47"; import card from "./card.js?v=daf11c47";
+import { vals, keys, E, CX, CY } from "./kit.js?v=daf11c47";
 export const FILMS = [bus, egg, stairs, noon, soon, home, rain, lights]; // the day
 export const TEMPLATES = [beats, logo, words, photos, speaker, numbers, quote, sale, ticket, count, app, card];
 export const byId = Object.fromEntries([...FILMS, ...TEMPLATES].map((f) => [f.id, f]));

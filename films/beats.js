@@ -1,10 +1,10 @@
-import { TALL, CX, CY, R, YELLOW, vals, song, clip, E, TAU, clamp, lerp, seg, mix, fill, rr, circle, line, inkOn, measure, fitText, pic, disc } from "./kit.js?v=293ac218";
+import { TALL, CX, CY, R, YELLOW, vals, song, clip, E, TAU, clamp, lerp, seg, mix, fill, rr, circle, line, inkOn, measure, fitText, pic, disc } from "./kit.js?v=daf11c47";
 // Photos change on the beats of the customer's song. Without a song it plays its own drum loop.
 // Several of these in a row are one long film: `song.at` is how far this one starts into the run, `song.len` how long the run is.
 const CLOSE = 0.85, HOW = ["punch", "right", "bands", "up", "hole", "left"];
 // what a customer can choose for each picture: how it comes in, and how it looks while it shows
-export const INS = { auto: "Automatic", punch: "Zoom in", pop: "Grow from the middle", right: "Slide from the right", left: "Slide from the left", up: "Slide from below", down: "Slide from above", bands: "Strips", hole: "Circle", four: "Four at once", spin: "Spin", fade: "Fade", flash: "Flash", cut: "Straight cut" };
-export const LOOKS = { none: "Normal", bw: "Black and white", tint: "Tinted with the disc colour", shake: "Shake on each beat", near: "Slow zoom in", away: "Slow zoom out", calm: "Hold still" };
+export const INS = { auto: "Automatic", punch: "Zoom out", dive: "Zoom through", pop: "Grow from the middle", shrink: "Shrink away", spin: "Spin", flip: "Flip", right: "Slide from the right", left: "Slide from the left", up: "Slide from below", down: "Slide from above", corner: "Slide from the corner", drop: "Drop and bounce", swing: "Swing in", meet: "Meet in the middle", doors: "Doors open", wipe: "Wipe across", slant: "Diagonal wipe", clock: "Clock", blinds: "Blinds", bands: "Strips", check: "Checkerboard", hole: "Circle", diamond: "Diamond", star: "Star", heart: "Heart", fade: "Fade", black: "Dip to black", flash: "Flash", glitch: "Glitch", four: "Four at once", cut: "Straight cut" };
+export const LOOKS = { none: "Normal", near: "Slow zoom in", away: "Slow zoom out", driftr: "Drift to the right", driftl: "Drift to the left", sway: "Sway", pulse: "Pulse on each beat", shake: "Shake on each beat", calm: "Hold still", bw: "Black and white", old: "Old photo", warm: "Warm", cool: "Cool", vivid: "Strong colours", tint: "Tinted with the disc colour", negative: "Negative", edges: "Dark edges", tv: "TV lines", frame: "White frame", cinema: "Cinema bars", mirror: "Mirror" };
 const PLAIN = { in: "auto", look: "none", hold: 1, fit: false, zoom: 1 };
 const SETS = [["#F2A65A", "#EE6C4D", "#3D405B"], ["#3A86A8", "#8ECAE6", "#F4F1DE"], ["#6A994E", "#386641", "#F2E8CF"], ["#7B2D5B", "#C9527A", "#FFD6BA"], ["#264653", "#2A9D8F", "#E9C46A"], ["#4A4E8C", "#9A8FC4", "#F2E9E4"], ["#D1495B", "#EDAE49", "#00798C"], ["#1D3557", "#457B9D", "#F1FAEE"]];
 let memo = { key: "" };
@@ -66,12 +66,30 @@ const film = {
       // the disc opens into the first photo and closes over the last one
       const far = TALL ? 1500 : 1120; c.save(); if (open < 1 || close > 0) { c.beginPath(); c.arc(CX, CY, lerp(lerp(R, far, open), R * 0.9, close), 0, TAU); c.clip(); }
       const since = T - beat.t, wait = clamp((T - now.t) / ((P.cuts[i + 1]?.t ?? L) - now.t)), hit = Math.exp(-since * 9) * (0.4 + beat.s * 0.6), side = i % 2 ? 1 : -1, big = now.big ? Math.exp(-(T - now.t) * 7) : 0;
+      const HW = FW / 2, HH = FH / 2, coat = (op, color, a = 1) => { const was = c.globalAlpha; c.globalCompositeOperation = op; c.globalAlpha = was * a; c.fillStyle = color; c.fillRect(-HW, -HH, FW, FH); c.globalAlpha = was; c.globalCompositeOperation = "source-over"; };
+      // looks that change the colours, or fold the picture
+      const wash = (look) => { if (look === "bw" || look === "tint" || look === "old") coat("saturation", "#808080"); if (look === "tint") coat("multiply", YELLOW); else if (look === "old") { coat("multiply", "#F0D2A0"); coat("screen", "#3A2410"); } else if (look === "warm") coat("soft-light", "#FF9A3C", 0.75); else if (look === "cool") coat("soft-light", "#3D86FF", 0.5); else if (look === "vivid") { coat("saturation", "#FF0000", 0.45); coat("soft-light", "#FFFFFF", 0.15); } else if (look === "negative") coat("difference", "#FFFFFF"); };
+      // looks laid over the picture, which stay put while it moves
+      const cover = (look, z) => { c.scale(z, z); if (look === "edges") { const far = Math.hypot(HW, HH), g = c.createRadialGradient(0, 0, far * 0.35, 0, 0, far); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.88)"); c.fillStyle = g; c.fillRect(-HW, -HH, FW, FH); } else if (look === "tv") { c.fillStyle = "rgba(0,0,0,0.34)"; c.beginPath(); for (let y = -HH; y < HH; y += 18) c.rect(-HW, y, FW, 8); c.fill(); } else if (look === "frame") { const e = Math.min(FW, FH) * 0.055; c.strokeStyle = "#FFFFFF"; c.lineWidth = e * 2; c.strokeRect(-HW, -HH, FW, FH); } else { const e = FH * (TALL ? 0.16 : 0.12); c.fillStyle = "#000000"; c.fillRect(-HW, -HH, FW, e); c.fillRect(-HW, HH - e, FW, e); } c.restore(); };
       // every photo drifts while it waits and jumps a little on each beat
-      const shot = (n, dx = 0, dy = 0, z = 1, rot = 0) => { const { look, fit } = P.have[n % P.n] || PLAIN, w = n === now.cut ? wait : 1; c.save(); c.translate(X + FW / 2 + dx, Y + FH / 2 + dy); if (rot) c.rotate(rot); if (big) c.rotate(Math.sin((T - now.t) * 40) * big * 0.012); if (look === "shake") { const s = Math.exp(-since * 7); c.translate(Math.sin(since * 61) * s * 34, Math.cos(since * 47) * s * 26); } if (fit) { c.fillStyle = v.bg; c.fillRect((-FW / 2) * z, (-FH / 2) * z, FW * z, FH * z); } /* a fitted picture only ever moves inwards, so nothing is cut off */ const k = z * (fit ? (look === "near" ? 0.85 + w * 0.15 : look === "away" ? 1 - w * 0.15 : look === "calm" ? 1 : 1 - hit * 0.03) : look === "calm" ? 1 : look === "near" ? 1.06 + w * 0.22 : look === "away" ? 1.28 - w * 0.22 : 1.045 + wait * 0.05 + hit * 0.05) * (look === "shake" && !fit ? 1.06 : 1); c.scale(k, k); if (look !== "calm" && !fit) c.translate(side * (wait - 0.5) * FW * 0.018, 0); art(n, -FW / 2, -FH / 2, FW, FH); if (look === "bw" || look === "tint") { c.globalCompositeOperation = "saturation"; c.fillStyle = "#808080"; c.fillRect(-FW / 2, -FH / 2, FW, FH); if (look === "tint") { c.globalCompositeOperation = "multiply"; c.fillStyle = YELLOW; c.fillRect(-FW / 2, -FH / 2, FW, FH); } } c.restore(); };
+      const fold = (n) => { art(n, -FW / 2, -FH / 2, FW, FH); c.save(); c.beginPath(); c.rect(0, -FH / 2, FW / 2 + 1, FH); c.clip(); c.scale(-1, 1); art(n, -FW / 2, -FH / 2, FW, FH); c.restore(); };
+      const shot = (n, dx = 0, dy = 0, z = 1, rot = 0) => { const { look, fit } = P.have[n % P.n] || PLAIN, w = n === now.cut ? wait : 1; c.save(); c.translate(X + FW / 2 + dx, Y + FH / 2 + dy); if (rot) c.rotate(rot); if (big) c.rotate(Math.sin((T - now.t) * 40) * big * 0.012); if (look === "shake") { const s = Math.exp(-since * 7); c.translate(Math.sin(since * 61) * s * 34, Math.cos(since * 47) * s * 26); }
+        const over = /^(edges|tv|frame|cinema)$/.test(look); if (over) { c.save(); c.beginPath(); c.rect((-FW / 2) * z, (-FH / 2) * z, FW * z, FH * z); c.clip(); }
+        const slide = look === "driftr" ? w - 0.5 : look === "driftl" ? 0.5 - w : 0; if (slide) c.translate(slide * FW * 0.14 * z, 0); if (look === "sway") c.rotate(Math.sin((w - 0.5) * Math.PI) * 0.035); if (look === "pulse") { const s = 1 + (fit ? -0.1 : 0.14) * Math.exp(-since * 6); c.scale(s, s); } if (fit) { c.fillStyle = v.bg; c.fillRect((-FW / 2) * z, (-FH / 2) * z, FW * z, FH * z); } /* a fitted picture only ever moves inwards, so nothing is cut off */ const k = z * (fit ? (look === "near" ? 0.85 + w * 0.15 : look === "away" ? 1 - w * 0.15 : look === "calm" ? 1 : 1 - hit * 0.03) : look === "calm" ? 1 : look === "near" ? 1.06 + w * 0.22 : look === "away" ? 1.28 - w * 0.22 : slide || /^drift/.test(look) ? 1.16 : look === "sway" ? 1.1 : 1.045 + wait * 0.05 + hit * 0.05) * (look === "shake" && !fit ? 1.06 : 1); c.scale(k, k); if (look !== "calm" && !fit) c.translate(side * (wait - 0.5) * FW * 0.018, 0); if (look === "mirror") fold(n); else art(n, -FW / 2, -FH / 2, FW, FH); wash(look); c.restore(); if (over) cover(look, z); };
       // four at once, one after the other
       const four = (n, t0, w, dx = 0, dy = 0) => { for (let k = 0; k < 4; k++) { const o = seg(T, t0 + k * 0.03, t0 + 0.22 + k * 0.03, E.expo); if (o <= 0) continue; const tw = FW / 2, th = FH / 2, z = o * (1 + hit * 0.03) * (1.02 + w * 0.05); c.save(); c.translate(X + dx + tw * ((k % 2) + 0.5), Y + dy + th * ((k >> 1) + 0.5)); c.beginPath(); c.rect((-tw / 2) * o, (-th / 2) * o, tw * o, th * o); c.clip(); c.scale(z, z); art(n + k, -tw / 2, -th / 2, tw, th); c.restore(); } };
       const was = P.cuts[i - 1], back = (dx, dy) => (was.how === "four" ? four(was.cut, was.t, 1, dx, dy) : shot(now.cut - 1, dx, dy));
       const p = seg(T, now.t, now.t + 0.3, E.expo), q = 1 - p, n = now.cut;
+      const o = seg(T, now.t, now.t + 0.34, E.io), mx = X + FW / 2, my = Y + FH / 2, about = (f, sx, sy = sx) => { c.save(); c.translate(mx, my); c.scale(sx, sy); c.translate(-mx, -my); f(0, 0); c.restore(); };
+      const halves = (far, f) => { for (const d of [-1, 1]) { const dx = (far(d) * FW) / 2; c.save(); c.beginPath(); c.rect(d < 0 ? X + dx : mx + dx - 1, Y, FW / 2 + 1, FH); c.clip(); f(dx); c.restore(); } };
+      const poly = (pts) => { pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); }, grid = TALL ? [4, 7] : [7, 4];
+      // the new picture shows inside a shape that grows until it covers the screen
+      const SHAPES = {
+        wipe: () => c.rect(X, Y, FW * o, FH), slant: () => { const s = FH * 0.45, e = X + (FW + s) * o; poly([[X - s, Y], [e, Y], [e - s, Y + FH], [X - 2 * s, Y + FH]]); }, clock: () => { c.moveTo(mx, my); c.arc(mx, my, far, -Math.PI / 2, -Math.PI / 2 + TAU * o); c.closePath(); },
+        blinds: () => { for (let k = 0; k < 8; k++) c.rect(X, Y + (k * FH) / 8, FW, (FH / 8) * o + (o === 1 ? 1 : 0)); }, check: () => { const [gx, gy] = grid, w = FW / gx, h = FH / gy; for (let a = 0; a < gx; a++) for (let b = 0; b < gy; b++) { const u = clamp(o * 2 - ((a + b) % 2)); if (u > 0) c.rect(X + a * w + (w * (1 - u)) / 2 - 0.5, Y + b * h + (h * (1 - u)) / 2 - 0.5, w * u + 1, h * u + 1); } },
+        diamond: () => { const s = ((FW + FH) / 2) * 1.03 * o; poly([[mx, my - s], [mx + s, my], [mx, my + s], [mx - s, my]]); }, star: () => { const s = far * 2.5 * o ** 1.4; poly(Array.from({ length: 10 }, (_, k) => { const a = -Math.PI / 2 + (k * Math.PI) / 5, d = k % 2 ? s * 0.45 : s; return [mx + Math.cos(a) * d, my + Math.sin(a) * d]; })); },
+        heart: () => { const s = far * 3.4 * o ** 1.8; c.moveTo(mx, my - s * 0.34); c.bezierCurveTo(mx + s * 0.25, my - s * 0.85, mx + s, my - s * 0.7, mx + s, my - s * 0.15); c.bezierCurveTo(mx + s, my + s * 0.35, mx + s * 0.4, my + s * 0.65, mx, my + s); c.bezierCurveTo(mx - s * 0.4, my + s * 0.65, mx - s, my + s * 0.35, mx - s, my - s * 0.15); c.bezierCurveTo(mx - s, my - s * 0.7, mx - s * 0.25, my - s * 0.85, mx, my - s * 0.34); c.closePath(); },
+      };
       if (T - now.t > 0.36 && now.how !== "four") shot(n);
       else if (now.how === "first") shot(n, 0, 0, 1 + q * 0.25);
       else if (now.how === "punch") shot(n, 0, 0, 1 + q * 0.45);
@@ -82,6 +100,17 @@ const film = {
       else if (now.how === "spin") { back(); shot(n, 0, 0, 1 + q * 0.9, q * -1.1); }
       else if (now.how === "fade") { back(); c.globalAlpha = seg(T, now.t, now.t + 0.3, E.lin); shot(n); c.globalAlpha = 1; }
       else if (now.how === "four") { back(); four(n, now.t, wait); }
+      else if (now.how === "dive") { shot(n, 0, 0, 0.7 + o * 0.3); c.globalAlpha = 1 - o; about(back, 1 + o * 1.6); c.globalAlpha = 1; }
+      else if (now.how === "shrink") { shot(n); about(back, Math.max(0.001, 1 - o)); }
+      else if (now.how === "flip") about(o < 0.5 ? back : () => shot(n), Math.max(0.001, Math.abs(Math.cos(Math.PI * o))), 1);
+      else if (now.how === "corner") { back(); shot(n, q * FW, q * FH); }
+      else if (now.how === "drop") { back(); const u = seg(T, now.t, now.t + 0.35, E.lin), y = u < 0.5 ? 1 - 4 * u * u : u < 0.8 ? 0.16 * (1 - ((u - 0.65) / 0.15) ** 2) : 0.04 * (1 - ((u - 0.9) / 0.1) ** 2); shot(n, 0, -Math.max(0, y) * FH); }
+      else if (now.how === "swing") { back(); c.save(); c.translate(X, Y); c.rotate((o - 1) * 1.6); c.translate(-X, -Y); shot(n); c.restore(); }
+      else if (now.how === "meet") { back(); halves((d) => d * (1 - o), (dx) => shot(n, dx)); }
+      else if (now.how === "doors") { shot(n); halves((d) => d * o, (dx) => back(dx, 0)); }
+      else if (now.how === "black") { if (o < 0.5) back(); else shot(n); c.globalAlpha = 1 - Math.abs(2 * o - 1); fill(c, "#000000"); c.globalAlpha = 1; }
+      else if (now.how === "glitch") { const l = seg(T, now.t, now.t + 0.32, E.lin), step = Math.floor(l * 8), rnd = (k) => { const s = Math.sin(k * 127.1 + step * 311.7) * 43758.5; return s - Math.floor(s); }; if (l < 0.4) back(); else shot(n); for (let k = 0; k < 9; k++) { c.save(); c.beginPath(); c.rect(X, Y + (k * FH) / 9, FW, FH / 9 + 1); c.clip(); const dx = (rnd(k) - 0.5) * (1 - l) * FW * 0.34; if (rnd(k + 20) < l + 0.25) shot(n, dx); else back(dx, 0); c.restore(); } }
+      else if (SHAPES[now.how]) { back(); c.save(); c.beginPath(); SHAPES[now.how](); c.clip(); shot(n); c.restore(); }
       else shot(n);
       if (now.big) { c.globalAlpha = 0.4 * Math.exp(-(T - now.t) * 11); fill(c, YELLOW); c.globalAlpha = 1; }
       c.restore();
@@ -99,13 +128,14 @@ const film = {
 };
 export default film;
 // one effect on a sample picture, for the effects panel. It borrows the film's settings for one drawing and puts everything back.
-const LAP = 2.4, BEATS = [[0.7, 0.8], [1.2, 0.5], [1.7, 0.5]];
+// The change itself takes a third of a second in a real video, too quick to compare, so here it plays slowly with a pause on each side.
+const LAP = 2.4, SHOW = 4, QUICK = /^(punch|right|left|up|down|corner|bands|hole|spin|pop)$/ /* these do most of their moving at the very start, so that part is stretched most */, SLOW = (s, how) => (s < 0.9 ? 0.4 + s / 3 : s < 2.7 ? 0.7 + ((s - 0.9) / 1.8) ** (QUICK.test(how) ? 2.6 : 1) * 0.37 : 1.07 + (s - 2.7) * 0.08), BEATS = [[0.7, 0.8], [1.2, 0.5], [1.7, 0.5]];
 export const preview = (c, kind, value, time, ims, frozen) => {
-  const mine = vals.beats, was = { ...song }, held = memo, lap = Math.floor(time / LAP), how = kind === "look" ? "cut" : value === "auto" ? HOW[lap % HOW.length] : value;
+  const mine = vals.beats, was = { ...song }, held = memo, lap = Math.floor(time / SHOW), how = kind === "look" ? "cut" : value === "auto" ? HOW[lap % HOW.length] : value;
   try {
     vals.beats = { ...mine, title: "", noball: true, calm: false, once: false, match: false, each: false, pics: ims.map((im, i) => ({ ...PLAIN, im, ...(i === 1 ? { in: how, look: kind === "look" ? value : "none", hold: 8 } : {}) })) };
     Object.assign(song, { id: -1, own: true, beats: BEATS, words: [], dur: LAP, from: 0, to: LAP, start: 0, at: 0, len: LAP }); memo = { key: "" };
     // a look is about the picture while it shows, so it skips the one before
-    film.draw(c, frozen ? (kind === "look" ? 1.23 : 0.76) : kind === "look" ? 0.7 + (time % (LAP - 0.7)) : time % LAP);
+    film.draw(c, frozen ? (kind === "look" ? 1.23 : 0.84) : kind === "look" ? 0.7 + ((time / 2) % (LAP - 0.7)) : SLOW(time % SHOW, how));
   } finally { vals.beats = mine; Object.assign(song, was); memo = held; }
 };
