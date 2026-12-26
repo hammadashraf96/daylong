@@ -1,5 +1,11 @@
 // Small motion kit. Every film is a pure function of time on a 1920 x 1080 canvas, so it can be
 // scrubbed, looped, cut together and rendered to video from the same code.
+// Vertical films look at the same drawing through a taller window: x 240 to 1680, y -740 to 1820, same centre, same disc.
+// Apps cover the edges, so words stay inside x 360 to 1540, y -450 to 1330.
+export let TALL = false;
+export const setTall = (on) => { TALL = on; };
+export const VIEW = { get w() { return TALL ? 1440 : W; }, get h() { return TALL ? 2560 : H; } };
+export const look = (g, k) => g.setTransform(k, 0, 0, k, TALL ? -240 * k : 0, TALL ? 740 * k : 0);
 export const W = 1920, H = 1080, CX = 960, CY = 540, R = 90, DUR = 8;
 export let YELLOW = "#FFC83D";
 // What a customer can change, by film id. Films read this while drawing; index.js sets the starting values from each film's `fields`.
@@ -57,6 +63,8 @@ export const para = (c, s, x, y, width, height, size, col, { font = "sans", alig
   const words = s.split(/\s+/).filter(Boolean); let rows, sp; for (; ; size *= 0.94) { setFont(c, size, font); sp = c.measureText(" ").width; rows = [{ w: -sp, words: [] }]; for (const w of words) { const m = c.measureText(w).width; let r = rows[rows.length - 1]; if (r.words.length && r.w + sp + m > width) rows.push((r = { w: -sp, words: [] })); r.words.push([w, r.w + sp]); r.w += sp + m; } if (size < 14 || (rows.length * size * 1.2 <= height && rows.every((r) => r.w <= width))) break; }
   c.fillStyle = col; c.textAlign = "left"; c.textBaseline = "middle"; const top = y - ((rows.length - 1) * size * 1.2) / 2, a = c.globalAlpha; let i = 0; rows.forEach((r, k) => r.words.forEach(([w, dx]) => { const p = clamp(n - i++); if (p <= 0) return; c.globalAlpha = a * p; c.fillText(w, x + dx - (align === "center" ? r.w / 2 : 0), top + k * size * 1.2 + (1 - E.out(p)) * size * 0.35); })); c.globalAlpha = a; return { rows: rows.length, size };
 };
+// a headline: one rising line when wide, wrapped over several when tall
+export const title = (c, s, x, y, width, height, size, up, out, col, font) => { if (!TALL) return rise(c, s, x, y, width, size, up, out, col, "center", font); if (!s || out >= 1) return; c.save(); c.globalAlpha *= 1 - out; para(c, s, x, y, width, height, size, col, { font, align: "center", n: up * (s.split(/\s+/).length + 0.01) }); c.restore(); };
 // the customer's picture, filling a box or shown whole; until there is one, a small landscape stands in
 export const pic = (c, im, x, y, w, h, fit = false) => {
   c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();

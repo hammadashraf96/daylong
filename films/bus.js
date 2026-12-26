@@ -1,4 +1,4 @@
-import { vals, fitText, W, CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, line, at, disc } from "./kit.js";
+import { TALL, vals, fitText, W, CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, line, at, disc } from "./kit.js";
 const BG = "#12363D", FAR = "#1B4850", MID = "#0C282E", ROAD = "#081D22", BODY = "#E4573D", GLASS = "#F6E3B4", DARK = "#0A2127";
 const GY = 850; // road line
 // how far the street has rolled by time t (the bus holds the middle of the frame)
@@ -13,13 +13,13 @@ export default {
   draw(c, t) {
     const s = roll(t), show = seg(t, 0.35, 1.3, E.out) * (1 - seg(t, 7.0, 7.5, E.in2));
     fill(c, BG);
-    const drop = (1 - show) * 760;
+    const drop = (1 - show) * (TALL ? 2700 : 760);
     // far blocks
-    for (let i = 0; i < 26; i++) { const w = 150 + rnd(i) * 130, x = ((i * 230 - s * 0.18) % 5980 + 5980) % 5980 - 500, h = 180 + rnd(i, 2) * 300; rr(c, x, GY - h + drop, w, h + 300, 6, FAR);
+    for (let i = 0; i < 26; i++) { const w = 150 + rnd(i) * 130, x = ((i * 230 - s * 0.18) % 5980 + 5980) % 5980 - 500, h = (180 + rnd(i, 2) * 300) * (TALL ? 2.2 : 1); rr(c, x, GY - h + drop, w, h + 300, 6, FAR);
       for (let k = 0; k < 3; k++) if (rnd(i, k + 5) > 0.72) rr(c, x + 30 + k * 36, GY - h + 40 + drop + rnd(i, k) * 60, 16, 24, 2, "#D9B45A"); }
     // near trees and lamps
     for (let i = 0; i < 12; i++) { const x = ((i * 520 - s * 0.55) % 6240 + 6240) % 6240 - 500, k = 90 + rnd(i, 3) * 60; rr(c, x - 7, GY - 210 + drop, 14, 230, 4, MID); circle(c, x, GY - 250 + drop, k, MID); circle(c, x + k * 0.6, GY - 205 + drop, k * 0.65, MID); }
-    c.fillStyle = ROAD; c.fillRect(0, GY + drop, W, 400);
+    c.fillStyle = ROAD; c.fillRect(0, GY + drop, W, TALL ? 1100 : 400);
     for (let i = 0; i < 14; i++) { const x = ((i * 260 - s) % 3640 + 3640) % 3640 - 400; rr(c, x, GY + 122 + drop, 130, 12, 6, "#28535B"); }
     // bus stop rolls in with the road
     const sx = 1540 + 1900 - s, stop = () => { rr(c, sx, GY - 330 + drop, 12, 330, 4, "#7FA6A4"); rr(c, sx - 34, GY - 400 + drop, 80, 80, 40, "#F3EBD6"); rr(c, sx - 14, GY - 374 + drop, 40, 26, 6, BODY); };

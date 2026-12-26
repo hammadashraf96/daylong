@@ -1,4 +1,4 @@
-import { CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, at, disc } from "./kit.js";
+import { TALL, CX, CY, R, YELLOW, E, TAU, clamp, lerp, seg, keys, ring, rnd, fill, circle, rr, at, disc } from "./kit.js";
 const BG = "#A9D3DF", PAN = "#24313A", PAN2 = "#33434E", WHITE = "#FFFDF6", CRUST = "#C98544", BREAD = "#F0C98A", PLATE = "#F4F7F5";
 // a soft-edged egg white: a closed curve whose radius wanders with angle and time
 const white = (c, r, t, col, jig = 1) => { c.fillStyle = col; c.beginPath(); const n = 72, P = []; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, w = 1 + 0.11 * Math.sin(a * 3 + 0.6) + 0.07 * Math.sin(a * 5 + 2 + Math.sin(t * 3) * 0.3) + 0.016 * jig * Math.sin(a * 11 + t * 17); P.push([Math.cos(a) * r * w, Math.sin(a) * r * w]); } P.forEach((p, i) => { const q = P[(i + 1) % n], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; i ? c.quadraticCurveTo(p[0], p[1], m[0], m[1]) : c.moveTo(m[0], m[1]); }); const p = P[0], q = P[1]; c.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); c.fill(); };
@@ -10,7 +10,7 @@ export default {
   draw(c, t) {
     fill(c, BG);
     // table cloth stripes, quiet
-    c.globalAlpha = 0.35 * seg(t, 0.2, 0.9) * (1 - seg(t, 6.6, 7.4)); for (let i = 0; i < 13; i++) { c.fillStyle = "#C6E4EC"; c.fillRect(i * 160 - 20, 0, 70, 1080); } c.globalAlpha = 1;
+    c.globalAlpha = 0.35 * seg(t, 0.2, 0.9) * (1 - seg(t, 6.6, 7.4)); for (let i = 0; i < 13; i++) { c.fillStyle = "#C6E4EC"; c.fillRect(i * 160 - 20, TALL ? -740 : 0, 70, TALL ? 2560 : 1080); } c.globalAlpha = 1;
     const toss = clamp((t - 2.9) / 0.85), air = Math.sin(toss * Math.PI), jelly = ring(t, 3.75, 2.6, 3.4);
     // pan: in from the right, dip, flick, away
     const px = keys(t, [[0.25, 1900], [0.75, -46, E.out], [1.0, 0], [2.45, 0], [2.8, 70, E.io], [2.98, -60, E.out], [3.15, -30], [3.5, 1900, E.in2]]), pr = keys(t, [[0.25, 0.7], [0.8, -0.04, E.out], [1.05, 0], [2.4, 0], [2.8, 0.06], [3.0, -0.05], [3.6, 0.5, E.in2]]);
