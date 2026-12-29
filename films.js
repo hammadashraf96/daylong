@@ -1,4 +1,4 @@
-import { FILMS, byId } from "./films/index.js?v=84842c89"; import { DUR } from "./films/kit.js?v=84842c89"; import { Player, wire, paint, still } from "./player.js?v=84842c89"; import "./land.js?v=84842c89";
+import { FILMS, byId } from "./films/index.js?v=66cabef5"; import { DUR } from "./films/kit.js?v=66cabef5"; import { Player, wire, paint, still } from "./player.js?v=66cabef5"; import "./land.js?v=66cabef5";
 const $ = (s) => document.querySelector(s), r = $(".reel input"), o = $("output"), reel = $(".reel canvas"), B = [...document.querySelectorAll(".pick button")];
 const p = new Player($("canvas"), [FILMS.find((f) => f.id === location.hash.slice(1)) || FILMS[0]]);
 // the film cut into its eight seconds, one picture from the middle of each (four on a phone)

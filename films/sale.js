@@ -1,4 +1,4 @@
-import { TALL, CX, CY, vals, R, YELLOW, E, TAU, lerp, seg, ring, fill, rr, line, inkOn, rise, para, fitText, measure, pic } from "./kit.js?v=84842c89";
+import { TALL, CX, CY, vals, R, YELLOW, E, TAU, lerp, seg, ring, fill, rr, line, inkOn, rise, para, fitText, measure, pic } from "./kit.js?v=66cabef5";
 // a circle whose edge turns into sticker teeth as k goes 0 to 1
 const sticker = (c, r, k) => { c.beginPath(); for (let i = 0; i <= 160; i++) { const a = (i / 160) * TAU, q = r * (1 + k * 0.055 * Math.cos(a * 20)); i ? c.lineTo(Math.cos(a) * q, Math.sin(a) * q) : c.moveTo(q, 0); } c.closePath(); c.fillStyle = YELLOW; c.fill(); };
 export default {

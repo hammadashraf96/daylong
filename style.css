@@ -99,10 +99,10 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance
   .pick { grid-template-columns: repeat(3, 1fr); } .pick.round { grid-template-columns: repeat(4, 1fr); gap: var(--s4) var(--s3); } .bank { grid-template-columns: repeat(2, 1fr); }
   .hours b { font-size: 0.875rem; } .hours button { padding-top: 12px; } .reel canvas { aspect-ratio: 64 / 9; }
 }
-@media (max-width: 370px) { .hours b { font-size: 0.75rem; } .finder .scrub { flex-wrap: wrap; } .finder .scrub output { margin-left: auto; } }
+@media (max-width: 370px) { nav a { font-size: 0.875rem; padding-inline: 1px; } .hours b { font-size: 0.75rem; } .finder .scrub { flex-wrap: wrap; } .finder .scrub output { margin-left: auto; } }
 /* a tall screen gets the tall films, behind the menu and down to the ground */
 @media (max-aspect-ratio: 4 / 5) {
-  .watch header { background: linear-gradient(var(--bg) 62%, transparent); } .watch .stage.tall { width: 100%; height: auto; max-width: calc((100svh - 150px) * 9 / 16 + 60px); min-width: 0; border-radius: 0; margin-top: -92px; margin-bottom: calc(var(--hill) * -1 - 24vw); mask-image: none; }
+  .watch header { background: linear-gradient(var(--bg) 62%, transparent); } .watch .stage.tall { width: 100%; height: auto; max-width: none; min-width: 0; border-radius: 0; margin-top: -92px; margin-bottom: calc(min(100svh - 176px - 177.8vw, -24vw) - var(--hill)); /* the ground always shows at the bottom of the screen */ mask-image: none; }
   .watch .intro { flex-direction: column; align-items: flex-start; } .watch .intro .bar { width: 100%; } #clock { margin-left: auto; }
 }
 @media (prefers-reduced-motion: no-preference) {

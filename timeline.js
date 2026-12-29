@@ -1,6 +1,6 @@
 // The timeline: crop the sound, put the pictures in order and choose an effect for each.
 // `ed` is the editor: { p, state(), music(), pics(list), crop(from, to), choose(i), busy() }
-import { vals, clip, song, VIEW } from "./films/kit.js?v=84842c89"; import { plan, matched, INS, LOOKS, SPOTS, SIZES } from "./films/beats.js?v=84842c89"; import { peaks } from "./beat.js?v=84842c89"; import { draw } from "./photo.js?v=84842c89"; import { openEffects } from "./effects.js?v=84842c89"; import { still } from "./player.js?v=84842c89";
+import { vals, clip, song, VIEW } from "./films/kit.js?v=66cabef5"; import { plan, matched, INS, LOOKS, SPOTS, SIZES } from "./films/beats.js?v=66cabef5"; import { peaks } from "./beat.js?v=66cabef5"; import { draw } from "./photo.js?v=66cabef5"; import { openEffects } from "./effects.js?v=66cabef5"; import { still } from "./player.js?v=66cabef5";
 export const clock = (x, s = Math.floor(x + 0.05)) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
 const thumbs = new WeakMap(), thumb = (im) => { if (!thumbs.has(im)) { const k = Math.max(120 / im.width, 90 / im.height); thumbs.set(im, draw(120, 90, (g) => g.drawImage(im, 60 - (im.width * k) / 2, 45 - (im.height * k) / 2, im.width * k, im.height * k), "image/jpeg", 0.7)); } return thumbs.get(im); };
 export const timeline = (ed) => {

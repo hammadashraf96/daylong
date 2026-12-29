@@ -1,5 +1,5 @@
 // A customer's version: which films, and what goes in each placeholder (see `fields` in films/*.js).
-import { byId } from "./films/index.js?v=84842c89"; import { INS, LOOKS, SPOTS, SIZES } from "./films/beats.js?v=84842c89"; import { vals, setDisc, setTall, setSong } from "./films/kit.js?v=84842c89";
+import { byId } from "./films/index.js?v=66cabef5"; import { INS, LOOKS, SPOTS, SIZES } from "./films/beats.js?v=66cabef5"; import { vals, setDisc, setTall, setSong } from "./films/kit.js?v=66cabef5";
 const START = ["words", "photos", "quote", "logo"], DISC = "#FFC83D";
 export const first = (d) => d.value ?? "";
 const spot = (x) => (Number.isFinite(x) && Math.abs(x) <= 4 ? x : 0), frame = (q) => ({ fit: q.fit === true, zoom: num(q.zoom, 3) && q.zoom >= 0.5 ? q.zoom : 1, x: spot(q.x), y: spot(q.y) });

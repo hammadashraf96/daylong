@@ -1,6 +1,6 @@
 // Makes the video frame by frame instead of filming the screen: every picture is drawn, compressed and put in the file,
 // however long that takes, so a slow phone gives the same video as a fast computer. The file itself is written by mp4.js.
-import { mp4 } from "./mp4.js?v=84842c89"; import { Player } from "./player.js?v=84842c89"; import { play as playCues } from "./films/sound.js?v=84842c89"; import { song, clip } from "./films/kit.js?v=84842c89";
+import { mp4 } from "./mp4.js?v=66cabef5"; import { Player } from "./player.js?v=66cabef5"; import { play as playCues } from "./films/sound.js?v=66cabef5"; import { song, clip } from "./films/kit.js?v=66cabef5";
 const RATE = 48000, LONGEST = 300; // longer than five minutes, the sound alone would fill a phone's memory
 // lets the page breathe without waiting: timers slow down to one a second in a hidden tab, messages do not
 const breathe = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });

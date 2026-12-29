@@ -1,4 +1,4 @@
-import { FILMS } from "./films/index.js?v=84842c89"; import { DUR, TALL, setTall } from "./films/kit.js?v=84842c89"; import { Player, wire, paint, still } from "./player.js?v=84842c89"; import { measure, stand, roll } from "./land.js?v=84842c89";
+import { FILMS } from "./films/index.js?v=66cabef5"; import { DUR, TALL, setTall } from "./films/kit.js?v=66cabef5"; import { Player, wire, paint, still } from "./player.js?v=66cabef5"; import { measure, stand, roll } from "./land.js?v=66cabef5";
 const $ = (s) => document.querySelector(s), day = $("#day"), clock = $("#clock"), B = [...document.querySelectorAll(".hours button")], upright = matchMedia("(max-aspect-ratio: 4 / 5)");
 // a tall screen gets the tall films; this has to be known before the first one is drawn
 const p = new Player($("canvas"), FILMS), shape = () => { setTall(upright.matches); p.canvas.classList.toggle("tall", TALL); p.size(); p.draw(); }; setTall(upright.matches); p.canvas.classList.toggle("tall", TALL); upright.addEventListener("change", shape);

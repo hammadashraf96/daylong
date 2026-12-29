@@ -1,6 +1,6 @@
 // Plays a list of films back to back on a canvas, with live sound. Time is one number, so seeking is free.
-import { matched, need } from "./films/beats.js?v=84842c89"; import { TALL, VIEW, song, clip, vals, look, DUR, YELLOW, TAU } from "./films/kit.js?v=84842c89";
-import { play as playCues } from "./films/sound.js?v=84842c89";
+import { matched, need } from "./films/beats.js?v=66cabef5"; import { TALL, VIEW, song, clip, vals, look, DUR, YELLOW, TAU } from "./films/kit.js?v=66cabef5";
+import { play as playCues } from "./films/sound.js?v=66cabef5";
 export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // how bright a colour is, 0 to 1, the way the contrast rules count it
 const bright = (c) => { const n = parseInt(c.slice(1), 16), f = (v) => ((v /= 255) <= 0.04 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return f(n >> 16) * 0.2126 + f((n >> 8) & 255) * 0.7152 + f(n & 255) * 0.0722; };
