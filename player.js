@@ -1,8 +1,16 @@
 // Plays a list of films back to back on a canvas, with live sound. Time is one number, so seeking is free.
-import { matched, need } from "./films/beats.js?v=57a4fef2"; import { TALL, VIEW, song, clip, vals, look, DUR, YELLOW, TAU } from "./films/kit.js?v=57a4fef2";
-import { play as playCues } from "./films/sound.js?v=57a4fef2";
+import { matched, need } from "./films/beats.js?v=84842c89"; import { TALL, VIEW, song, clip, vals, look, DUR, YELLOW, TAU } from "./films/kit.js?v=84842c89";
+import { play as playCues } from "./films/sound.js?v=84842c89";
 export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-export const paint = (f) => { const r = document.documentElement.style; r.setProperty("--bg", f.bg); r.setProperty("--ink", f.ink); document.querySelector('meta[name="theme-color"]')?.setAttribute("content", f.bg); };
+// how bright a colour is, 0 to 1, the way the contrast rules count it
+const bright = (c) => { const n = parseInt(c.slice(1), 16), f = (v) => ((v /= 255) <= 0.04 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return f(n >> 16) * 0.2126 + f((n >> 8) & 255) * 0.7152 + f(n & 255) * 0.0722; };
+// The page takes the colours of the film, and the ground takes them the other way round. Yellow gets lost on a pale colour, so there the disc has a ring;
+// and a plain button is a shade of the lettering's colour, except where that would make its own words hard to read.
+export const paint = (f) => {
+  const r = document.documentElement.style, on = bright(f.bg), ink = bright(f.ink), clear = (Math.max(on, ink) + 0.05) / (Math.min(on, ink) + 0.05) > 8, mix = (c, by) => `color-mix(in oklab, ${c} ${by}%, transparent)`, soft = (c, dark) => (clear ? mix(c, 13) : dark ? mix("#000", 17) : mix("#fff", 45));
+  const set = { bg: f.bg, ink: f.ink, ring: on > 0.35 ? f.ink : "transparent", ring2: ink > 0.35 ? f.bg : "transparent", soft: soft(f.ink, ink > on), soft2: soft(f.bg, on > ink) }; for (const k in set) r.setProperty("--" + k, set[k]);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", f.bg); try { sessionStorage.daylong = r.cssText; } catch { /* private window: the next page starts on its own colours */ }
+};
 // how long sound takes to reach the ear: about a fifth of a second on wireless headphones. Capped, in case a device reports nonsense.
 export const lag = (ac) => Math.min(0.4, ac.outputLatency || 0);
 export class Player extends EventTarget {
@@ -62,7 +70,7 @@ export class Player extends EventTarget {
 // buttons that every page's player shares
 export const wire = (p, root = document) => {
   const q = (n) => root.querySelector(`[data-do="${n}"]`), pl = q("play"), so = q("sound"), fs = q("full");
-  const up = () => { if (pl) { pl.textContent = p.playing ? "Pause" : "Play"; } if (so) { so.textContent = p.sound ? "Sound on" : "Sound off"; so.setAttribute("aria-pressed", p.sound); } };
+  const up = () => { if (pl) { pl.textContent = p.playing ? "Pause" : "Play"; pl.toggleAttribute("data-on", p.playing); } if (so) { so.textContent = p.sound ? "Sound on" : "Sound off"; so.setAttribute("aria-pressed", p.sound); } };
   pl?.addEventListener("click", () => p.toggle()); so?.addEventListener("click", () => p.setSound(!p.sound)); p.addEventListener("state", up); up();
   p.canvas.addEventListener("click", () => p.toggle());
   if (fs) { if (!p.canvas.requestFullscreen) fs.hidden = true; else fs.addEventListener("click", () => p.canvas.requestFullscreen()); }

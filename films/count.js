@@ -1,4 +1,4 @@
-import { TALL, CX, CY, vals, R, YELLOW, E, TAU, clamp, lerp, seg, fill, inkOn, fitText, title, rise, mix, circle } from "./kit.js?v=57a4fef2";
+import { TALL, CX, CY, vals, R, YELLOW, E, TAU, clamp, lerp, seg, fill, inkOn, fitText, title, rise, mix, circle } from "./kit.js?v=84842c89";
 const A = 0.8, D = 0.8, END = A + 5 * D;
 export default {
   id: "count", title: "Countdown", poster: 2.2,

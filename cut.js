@@ -1,5 +1,5 @@
-import { byId } from "./films/index.js?v=57a4fef2"; import { vals, clip } from "./films/kit.js?v=57a4fef2"; import { Player, wire, paint, still, lag } from "./player.js?v=57a4fef2";
-import { clean, films, fill, first, fonts, loadImage, loadImages, loadMusic, parcel } from "./template.js?v=57a4fef2"; import { PLAIN } from "./films/beats.js?v=57a4fef2"; import { shrink, MOST, IOS } from "./photo.js?v=57a4fef2"; import { timeline, clock } from "./timeline.js?v=57a4fef2"; import { findBeats, readWords } from "./beat.js?v=57a4fef2";
+import "./land.js?v=84842c89"; import { film as make, ready } from "./save.js?v=84842c89"; import { byId } from "./films/index.js?v=84842c89"; import { vals, clip } from "./films/kit.js?v=84842c89"; import { Player, wire, paint, still, lag } from "./player.js?v=84842c89";
+import { clean, films, fill, first, fonts, loadImage, loadImages, loadMusic, parcel } from "./template.js?v=84842c89"; import { PLAIN } from "./films/beats.js?v=84842c89"; import { shrink, MOST, IOS } from "./photo.js?v=84842c89"; import { timeline, clock } from "./timeline.js?v=84842c89"; import { findBeats, readWords } from "./beat.js?v=84842c89";
 const $ = (s) => document.querySelector(s), MAX = 12, strip = $("#strip"), form = $("#slots"), F = form.elements, SITE = "https://hammadashraf96.github.io/daylong/";
 // a link carries the order, words and colours; pictures and sound only travel in the saved file
 const q = new URLSearchParams(location.search), read = () => { const r = { v: {} }; for (const [k, x] of q) { const [id, key] = k.split("."); if (!key) r[k] = x; else if (Object.hasOwn(byId, id)) (r.v[id] ??= {})[key] = byId[id].fields?.some((d) => d.key === key && d.type === "check") ? x === "1" : x; } r.cut = q.get("cut")?.split("."); return clean(r); };
@@ -94,19 +94,32 @@ const TYPES = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1.
 // Some Safari versions record an empty picture. Looks at one frame at time t; if the browser will not show it, gives the video the benefit of the doubt.
 const blank = (blob, t) => new Promise((ok) => { const v = document.createElement("video"), u = URL.createObjectURL(blob), end = (x) => { clearTimeout(wait); URL.revokeObjectURL(u); ok(x); }, wait = setTimeout(() => end(false), 4000); v.muted = v.playsInline = true; v.preload = "auto"; v.onerror = () => end(false); v.onloadeddata = () => { v.currentTime = t; };
   v.onseeked = () => { const c = document.createElement("canvas"); c.width = c.height = 48; const g = c.getContext("2d"); g.drawImage(v, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data; end(d.every((x, i) => Math.abs(x - d[i % 4]) < 12)); }; v.src = u; });
+// everything that could change the film is locked while it is being saved
+const lock = () => { const all = [...form.elements, ...document.querySelectorAll(".timeline :is(button, input, select), .strip button, .bank button, #shuffle, #open, #smooth, [data-shape]")].map((x) => [x, x.disabled]); all.forEach(([x]) => (x.disabled = true)); return () => { rec = null; all.forEach(([x, d]) => (x.disabled = d)); tl.tools(); $("#video").textContent = "Save as video"; }; };
+const done = async (blob, ext) => { save(blob, "my-film." + ext); if (await blank(blob, byId[S.cut[0]].poster)) return say("The saved video looks blank. Some browser versions do this. Update this one, or use Chrome or Edge."); say(`Saved my-film.${ext}.${ext === "webm" ? " This browser makes WebM. If your video editor will not open it, use Chrome or Edge." : ""}`); };
+const frame = () => (S.tall ? { w: 1080, h: 1920 } : { w: 1920, h: 1080 });
 $("#video").addEventListener("click", async (e) => {
-  const b = e.currentTarget; if (rec) return rec.cancel();
-  const type = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream && TYPES.find((t) => MediaRecorder.isTypeSupported(t)); if (!type) return say("This browser cannot record video. Update it, or try Chrome, Edge or Safari on a computer.");
-  p.pause(); const c = document.createElement("canvas"); c.width = S.tall ? 1080 : 1920; c.height = S.tall ? 1920 : 1080; const r = new Player(c, films(S)); r.loop = false; r.fx = S.fx; r.music = music; r.ac = new AudioContext(); r.out = r.ac.createMediaStreamDestination(); await r.setSound(true); r.seek(0);
-  const lock = [...form.elements, ...document.querySelectorAll(".timeline :is(button, input, select), .strip button, .bank button, #shuffle, #open, [data-shape]")].map((x) => [x, x.disabled]); lock.forEach(([x]) => (x.disabled = true));
+  const b = e.currentTarget; if (rec) return rec.cancel(); p.pause(); const free = lock(), any = !!window.anyFormat; let live = true; rec = { cancel() { live = false; } }; b.textContent = "Stop"; const fps = $("#smooth").checked ? 60 : 30;
+  // one picture at a time where the browser can; otherwise film the preview as it plays
+  if (await ready({ ...frame(), fps, seconds: p.length, any })) try {
+    say("Making the video. You can use other tabs, but keep this one open." + left()); let shown = -1; const blob = await make({ list: films(S), ...frame(), fps, any, music, fx: S.fx, alive: () => live, tell: (v) => { const n = Math.floor(v * 100); if (n !== shown) b.textContent = `Stop (${(shown = n)}% done)`; } });
+    free(); p.draw(); return blob ? await done(blob, "mp4") : say("Stopped. Nothing was saved.");
+  } catch (x) { console.warn("Filming it instead:", x); }
+  if (!live) { free(); return say("Stopped. Nothing was saved."); } filmed(b, free);
+});
+async function filmed(b, free) {
+  const type = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream && TYPES.find((t) => MediaRecorder.isTypeSupported(t)); if (!type) { free(); return say("This browser cannot save video. Update it, or try Chrome, Edge or Safari on a computer."); }
+  const c = document.createElement("canvas"); c.width = frame().w; c.height = frame().h; const r = new Player(c, films(S)); r.loop = false; r.fx = S.fx; r.music = music; r.ac = new AudioContext(); r.out = r.ac.createMediaStreamDestination(); await r.setSound(true); r.seek(0);
   const m = new MediaRecorder(new MediaStream([...c.captureStream(30).getTracks(), ...r.out.stream.getTracks()]), { mimeType: type, videoBitsPerSecond: r.length > 90 ? 8e6 : 12e6 /* long ones are kept in memory until they are saved */ }), parts = []; let dead = false; m.ondataavailable = (x) => x.data.size && parts.push(x.data);
-  m.onstop = async () => { r.ac.close(); rec = null; lock.forEach(([x, d]) => (x.disabled = d)); tl.tools(); b.textContent = "Save as video"; if (dead) return say("Recording cancelled."); if (!parts.length) return say("This browser did not record anything. Update it, or try Chrome or Edge on a computer."); const ext = type.includes("mp4") ? "mp4" : "webm", film = new Blob(parts, { type: type.split(";")[0] }); save(film, "my-film." + ext); if (await blank(film, byId[S.cut[0]].poster)) return say("The saved video looks blank. Some browser versions do this. Update this one, or use Chrome or Edge."); say(`Saved my-film.${ext}.${ext === "webm" ? " This browser records WebM. If your video editor will not open it, use Chrome or Edge." : ""}`); };
+  m.onstop = async () => { r.ac.close(); free(); if (dead) return say("Stopped. Nothing was saved."); if (!parts.length) return say("This browser did not save anything. Update it, or try Chrome or Edge on a computer."); await done(new Blob(parts, { type: type.split(";")[0] }), type.includes("mp4") ? "mp4" : "webm"); };
   m.onerror = () => { dead = true; r.pause(); };
   rec = { cancel() { dead = true; r.pause(); if (m.state !== "inactive") m.stop(); } };
   // hiding the tab pauses the film, so the recording waits too
   r.addEventListener("state", () => { if (m.state === "inactive") return; if (r.playing) { if (m.state === "paused") m.resume(); } else if (dead || r.t >= r.length - 0.01) setTimeout(() => m.state !== "inactive" && m.stop(), 150); else m.pause(); });
-  r.addEventListener("time", () => { b.textContent = `Stop (${clock(r.t)} of ${clock(r.length)})`; }); say("Recording. Keep this tab open." + left()); m.start(1000); r.play();
-});
+  r.addEventListener("time", () => { b.textContent = `Stop (${clock(r.t)} of ${clock(r.length)})`; }); say("Recording as it plays, because this browser cannot make it any other way. Keep this tab open." + left()); m.start(1000); r.play();
+}
+// say beforehand which way it will go
+ready({ ...frame(), fps: 30, any: !!window.anyFormat }).then((ok) => { if (!ok) { $("#howsaved").textContent = "Recording happens in real time in this browser, so keep this tab open until it finishes."; $("#smooth").closest("label").hidden = true; } });
 
 p.addEventListener("film", () => { paint(p.film); mark(); });
 document.querySelectorAll(".bank button").forEach((b) => b.addEventListener("click", () => { S.cut.push(b.dataset.id); show(S.cut.length - 1); }));

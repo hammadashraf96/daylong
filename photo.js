@@ -1,5 +1,5 @@
 // Turns a picked photo into one small enough to work with. Used for every picture the editor takes.
-import { loadImage } from "./template.js?v=57a4fef2";
+import { loadImage } from "./template.js?v=84842c89";
 export const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 // phones have little memory, and their video is no sharper than this
 export const MOST = matchMedia("(pointer: coarse)").matches ? 1440 : 1920;

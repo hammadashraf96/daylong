@@ -45,7 +45,7 @@ One day told in eight short films, drawn in code. Every film starts and ends on 
 
 Every template also takes a background colour, a disc colour, and your music or voice. In the eight films you can change the word in [Noon](films/noon.js) and the name on the side of the [bus](films/bus.js).
 
-**Save as video** records 1080p at 30 frames a second in real time: MP4 where the browser can write H.264, WebM otherwise. **Save for a website** gives one HTML file to put in an `<iframe>`; it loads the player from this site. Open that file in the editor to carry on. Pictures and sound are never uploaded.
+**Save as video** makes a 1080p MP4 one picture at a time ([save.js](save.js)), at 30 or 60 pictures a second, so none is skipped however slow the device is. The file is written by [mp4.js](mp4.js). Where the browser cannot compress H.264 and AAC, or the video is longer than five minutes, it is recorded as it plays instead: MP4 where the browser can, WebM otherwise. **Save for a website** gives one HTML file to put in an `<iframe>`; it loads the player from this site. Open that file in the editor to carry on. Pictures and sound are never uploaded.
 
 ## Beats
 
@@ -61,6 +61,10 @@ To show words as they are said or sung, make a file with [WhisperX](https://gith
 pip install whisperx
 whisperx song.mp3 --model small --output_format json
 ```
+
+## The site
+
+The page is the film above and the ground below, in the two colours of whatever film is showing. The disc is the sun: on the first page it rolls along the horizon as the day goes by, and you can drag it to any hour ([watch.js](watch.js), [land.js](land.js)). On the other pages it stands where your own day is. Going from page to page, the old one closes to the disc and the next opens out of it.
 
 ## Run it
 
@@ -94,8 +98,12 @@ These need Node 20 or newer, `npm i playwright-core`, ffmpeg, and Chrome (`CHROM
 | `node tools/render.mjs [film ...]` | Writes the 1080p60 videos with motion blur and sound, and the posters |
 | `node tools/render.mjs --posters` | Writes only the stills for the templates |
 
+## Permission
+
+All rights reserved. You may watch the films, use the editor, and do what you like with the videos and website files you make in it. To copy, change, publish or sell the films, the designs or the code, [ask me](https://hammadashraf96.github.io/#contact). The details are in [LICENSE](LICENSE).
+
 ## Credits
 
-Made by [Hammad Ashraf](https://hammadashraf96.github.io) with Claude. [Prompt Motion](https://prompt-motion.com/), [60fps](https://60fps.design), [Design Spells](https://www.designspells.com) and [MotionSites](https://motionsites.ai) were studied as references. Nothing from them is used here. The rule that a finished layout should keep moving came from [motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing), checking motion by measuring frames from [reanimate](https://github.com/NiazMorshed2007/reanimate), and tapping along to mark beats from [frempo](https://github.com/couplandjosh92/frempo). No code from them is used.
+Made by [Hammad Ashraf](https://hammadashraf96.github.io) with Claude. The films, templates, drawings, sounds and code are our own.
 
-Code: MIT. Typefaces: [Familjen Grotesk](fonts/OFL.txt), [Big Shoulders Display](fonts/OFL-big-shoulders.txt) and [Young Serif](fonts/OFL-young-serif.txt), SIL Open Font License. The kinds of template came from the categories on [VideoHive](https://videohive.net/); no template there was copied.
+Typefaces: Gabarito ([licence](fonts/OFL-gabarito.txt)), [Familjen Grotesk](fonts/OFL.txt), [Big Shoulders Display](fonts/OFL-big-shoulders.txt) and [Young Serif](fonts/OFL-young-serif.txt), SIL Open Font License. iPhone photos: [libheif](https://github.com/strukturag/libheif), LGPL-3.0 ([licence](heic/LICENSE)). Motion was studied on [Prompt Motion](https://prompt-motion.com/), [60fps](https://60fps.design), [Design Spells](https://www.designspells.com) and [MotionSites](https://motionsites.ai), and the kinds of template came from the categories on [VideoHive](https://videohive.net/). Nothing from them is used here.

@@ -11,24 +11,24 @@
 <meta property="og:type" content="website"><meta property="og:url" content="https://hammadashraf96.github.io/daylong/films.html"><meta property="og:title" content="The eight films, up close | Daylong"><meta property="og:description" content="Scrub through each film, slow it down, see the path the disc takes, copy the brief and download the video."><meta property="og:image" content="https://hammadashraf96.github.io/daylong/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=57a4fef2"><link rel="stylesheet" href="motion.css?v=57a4fef2">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=84842c89">
+<script>try { document.documentElement.style.cssText = sessionStorage.daylong || ""; } catch { /* private window */ }</script>
 </head>
 <body class="">
 <a class="skip" href="#main">Skip to content</a>
-<header><a class="brand" href="index.html">Daylong</a><nav aria-label="Pages"><a href="index.html">Watch</a><a href="films.html" aria-current="page">Films</a><a href="templates.html">Templates</a><a href="cut.html">Make your own</a><a href="beats.html">Beat finder</a><a href="about.html">About</a></nav></header>
+<header><a class="brand" href="index.html" aria-label="Daylong"><span>Dayl<span class="o">o</span>ng</span></a><nav aria-label="Pages"><a href="index.html">Watch</a><a href="films.html" aria-current="page">Films</a><a href="templates.html">Templates</a><a href="cut.html">Make<span class="full"> your own</span></a><a href="beats.html">Beats</a><a href="about.html">About</a></nav></header>
 <main id="main" class="wrap">
-<h1>Pick a film and take it apart</h1>
-<div class="pick" role="group" aria-label="Films"><button type="button" data-id="bus" aria-pressed="false"><img src="img/bus.webp" alt="" width="640" height="360">First bus</button><button type="button" data-id="egg" aria-pressed="false"><img src="img/egg.webp" alt="" width="640" height="360">Sunny side</button><button type="button" data-id="stairs" aria-pressed="false"><img src="img/stairs.webp" alt="" width="640" height="360">Down to work</button><button type="button" data-id="noon" aria-pressed="false"><img src="img/noon.webp" alt="" width="640" height="360">Noon</button><button type="button" data-id="soon" aria-pressed="false"><img src="img/soon.webp" alt="" width="640" height="360">Soon</button><button type="button" data-id="home" aria-pressed="false"><img src="img/home.webp" alt="" width="640" height="360">Home time</button><button type="button" data-id="rain" aria-pressed="false"><img src="img/rain.webp" alt="" width="640" height="360">Two umbrellas</button><button type="button" data-id="lights" aria-pressed="false"><img src="img/lights.webp" alt="" width="640" height="360">Lights out</button></div>
-<div class="film"><div data-no-motion><canvas class="stage" width="1920" height="1080" role="img" aria-label="The film you picked"></canvas>
-<div class="scrub"><input type="range" min="0" max="7.99" step="0.01" value="0" aria-label="Time in the film"><output>0.00 s</output></div>
-<div class="bar"><button class="btn" type="button" data-do="play">Play</button><button class="btn line" type="button" data-do="sound" aria-pressed="false">Sound off</button><button class="btn line" type="button" id="slow" aria-pressed="false">Quarter speed</button><button class="btn line" type="button" id="work" aria-pressed="false">Show the disc's path</button></div></div>
-<div class="about-film" data-no-motion aria-live="polite"><div><p class="time" id="f-time"></p><h2 id="f-title"></h2></div><p id="f-note"></p>
+<h1>Ch<span class="o">o</span>ose a film and take it apart</h1>
+<div class="pick round" role="group" aria-label="Films"><button type="button" data-id="bus" aria-pressed="false"><img src="img/bus.webp" alt="" width="640" height="360"><b>05:00</b>First bus</button><button type="button" data-id="egg" aria-pressed="false"><img src="img/egg.webp" alt="" width="640" height="360"><b>07:00</b>Sunny side</button><button type="button" data-id="stairs" aria-pressed="false"><img src="img/stairs.webp" alt="" width="640" height="360"><b>09:00</b>Down to work</button><button type="button" data-id="noon" aria-pressed="false"><img src="img/noon.webp" alt="" width="640" height="360"><b>12:00</b>Noon</button><button type="button" data-id="soon" aria-pressed="false"><img src="img/soon.webp" alt="" width="640" height="360"><b>15:00</b>Soon</button><button type="button" data-id="home" aria-pressed="false"><img src="img/home.webp" alt="" width="640" height="360"><b>17:30</b>Home time</button><button type="button" data-id="rain" aria-pressed="false"><img src="img/rain.webp" alt="" width="640" height="360"><b>20:00</b>Two umbrellas</button><button type="button" data-id="lights" aria-pressed="false"><img src="img/lights.webp" alt="" width="640" height="360"><b>23:00</b>Lights out</button></div>
+<div class="film"><div><canvas class="stage" width="1920" height="1080" role="img" aria-label="The film you picked"></canvas>
+<div class="reel"><canvas width="1280" height="90" aria-hidden="true"></canvas><input type="range" min="0" max="7.99" step="0.01" value="0" aria-label="Time in the film"></div>
+<div class="bar"><button class="btn play" type="button" data-do="play">Play</button><button class="btn line" type="button" data-do="sound" aria-pressed="false">Sound off</button><button class="btn line" type="button" id="slow" aria-pressed="false">Quarter speed</button><button class="btn line" type="button" id="work" aria-pressed="false">Show the disc’s path</button><output>0.00 s</output></div></div>
+<div class="about-film" aria-live="polite"><div><p class="time" id="f-time"></p><h2 id="f-title"></h2></div><p id="f-note"></p>
 <div class="bar"><a class="btn line" id="f-mp4" download>Download MP4</a><a class="btn line" id="f-src">Read the code</a></div>
 <div class="brief"><h3>The brief</h3><p class="how">The film described from start to finish. Give it to an AI as a prompt, or draw it yourself.</p><p id="f-brief"></p><div><button class="btn line" type="button" id="copy">Copy the brief</button></div></div></div></div>
 </main>
-<footer><p>Made by <a href="https://hammadashraf96.github.io">Hammad Ashraf</a> with Claude</p><p><a href="https://github.com/hammadashraf96/daylong">Source on GitHub</a></p></footer>
-<script src="motion.js?v=57a4fef2" defer></script>
-<script type="module" src="films.js?v=57a4fef2"></script>
+<footer class="land"><i class="sun" aria-hidden="true"></i><div class="foot"><p>© 2026 Hammad Ashraf. All rights reserved: use by permission only.</p><ul><li><a href="https://hammadashraf96.github.io/#contact">Ask for permission</a></li><li><a href="https://github.com/hammadashraf96/daylong">Code</a></li><li><a href="https://hammadashraf96.github.io/">My other work</a></li></ul></div></footer>
+<script type="module" src="films.js?v=84842c89"></script>
 </body>
 </html>
