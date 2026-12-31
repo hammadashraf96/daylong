@@ -98,9 +98,9 @@ These need Node 20 or newer, `npm i playwright-core`, ffmpeg, and Chrome (`CHROM
 | `node tools/render.mjs [film ...]` | Writes the 1080p60 videos with motion blur and sound, and the posters |
 | `node tools/render.mjs --posters` | Writes only the stills for the templates |
 
-## Permission
+## License
 
-All rights reserved. You may watch the films, use the editor, and do what you like with the videos and website files you make in it. To copy, change, publish or sell the films, the designs or the code, [ask me](https://hammadashraf96.github.io/#contact). The details are in [LICENSE](LICENSE).
+© 2026 Hammad Ashraf. Free for a person or freelancer (paid work included), a company of 3 people or fewer, and a nonprofit. A company of 4 or more needs a license: $25 a month for each person who uses it, no minimum. [Write to buy one](https://hammadashraf96.github.io/#contact). The videos and website files you make in the editor are yours. The full terms are in [LICENSE](LICENSE).
 
 ## Credits
 

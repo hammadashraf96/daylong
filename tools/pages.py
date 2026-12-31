@@ -13,7 +13,7 @@ T = [("beats","Photos on the beat"),("logo","Logo reveal"),("words","Big words")
 TABS = [("index.html","Watch"),("films.html","Films"),("templates.html","Templates"),("cut.html","Make<span class=\"full\"> your own</span>"),("beats.html","Beats"),("about.html","About")]
 # the o that is the disc
 O, OO = '<span class="o">o</span>', '<span class="o big">O</span>'
-FOOT = '<ul><li><a href="https://hammadashraf96.github.io/#contact">Ask for permission</a></li><li><a href="https://github.com/hammadashraf96/daylong">Code</a></li><li><a href="https://hammadashraf96.github.io/">My other work</a></li></ul>'
+FOOT = '<ul><li><a href="https://github.com/hammadashraf96/daylong/blob/main/LICENSE">License and price</a></li><li><a href="https://github.com/hammadashraf96/daylong">Code</a></li><li><a href="https://hammadashraf96.github.io/">My other work</a></li></ul>'
 def page(name, title, desc, body, script="", cls="", base="", foot=True):
     nav = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h==name else ""}>{t}</a>' for h,t in TABS)
     url = U if name=="index.html" else U+name
@@ -41,7 +41,7 @@ def page(name, title, desc, body, script="", cls="", base="", foot=True):
 <main id="main" class="{"" if cls == "watch" else "wrap"}">
 {body}
 </main>
-{f'<footer class="land"><i class="sun" aria-hidden="true"></i><div class="foot"><p>© 2026 Hammad Ashraf. All rights reserved: use by permission only.</p>{FOOT}</div></footer>' if foot else ""}
+{f'<footer class="land"><i class="sun" aria-hidden="true"></i><div class="foot"><p>© 2026 Hammad Ashraf. Free for people and small teams, paid for larger companies.</p>{FOOT}</div></footer>' if foot else ""}
 {script}
 </body>
 </html>
@@ -52,7 +52,7 @@ page("index.html","Daylong: one day in eight short films","Eight looping films d
 <div class="land"><input id="day" type="range" min="0" max="63.99" step="0.01" value="0" aria-label="Time of day"><i class="sun" aria-hidden="true"></i><div class="hours" role="group" aria-label="Films">{days}</div>
 <div class="intro"><div><h1>One day in eight sh{O}rt films</h1><p id="hello">Every film starts and ends on the same yellow disc. In between it’s a headlight, a yolk, the sun, and five other things.</p></div>
 <div class="bar"><button class="btn play" type="button" data-do="play">Play</button><button class="btn line" type="button" data-do="sound" aria-pressed="false">Sound off</button><button class="btn line" type="button" data-do="full">Full screen</button><output id="clock" aria-live="off"></output></div></div>
-<div class="foot"><p>© 2026 Hammad Ashraf. All rights reserved: use by permission only.</p>{FOOT}</div></div>''','<script type="module" src="watch.js?v=VERSION"></script>',"watch",foot=False)
+<div class="foot"><p>© 2026 Hammad Ashraf. Free for people and small teams, paid for larger companies.</p>{FOOT}</div></div>''','<script type="module" src="watch.js?v=VERSION"></script>',"watch",foot=False)
 pick = "".join(f'<button type="button" data-id="{k}" aria-pressed="false"><img src="img/{k}.webp" alt="" width="640" height="360"><b>{t}</b>{n}</button>' for k,t,n in F)
 page("films.html","The eight films, up close | Daylong","Scrub through each film, slow it down, see the path the disc takes, copy the brief and download the video.",f'''<h1>Ch{O}ose a film and take it apart</h1>
 <div class="pick round" role="group" aria-label="Films">{pick}</div>
@@ -120,5 +120,5 @@ page("about.html","About Daylong","Why eight films share one yellow disc, how th
 <div class="rule">{eight}</div>
 <div class="text"><section><h2>What the rule buys</h2><div><p>Each film loops without a seam. Any film can also cut to any other, because your eye is already on the disc when the background changes. That’s why <a href="cut.html">your own order</a> works as well as mine.</p><p>It also gives each film a job: turn the disc into something, make it matter to the story, then give it back.</p></div></section>
 <section><h2>How they’re made</h2><div><p>Each film is one JavaScript function that takes a time and draws that moment. Nothing is kept between frames, so you can drag to any point, play at quarter speed, or save a video from the same code.</p><p>The sounds are made in the browser too, from oscillators and filtered noise. So is the video file: I wrote the part that packs pictures and sound into an MP4. There’s no library behind the films, no build step and no stock art.</p></div></section>
-<section><h2>Using them</h2><div><p>What you make with the <a href="templates.html">templates</a> and the <a href="cut.html">editor</a> is yours, on your channel or your website.</p><p>The films, the designs and the code are mine, and you need my permission to copy, change or sell them. <a href="https://hammadashraf96.github.io/#contact">Ask me</a>.</p><p>The typefaces are Gabarito, Familjen Grotesk, Big Shoulders Display and Young Serif, all under the Open Font License. iPhone photos are opened with libheif where the browser can’t.</p></div></section></div>''','<script type="module" src="rule.js?v=VERSION"></script>')
+<section><h2>Using them</h2><div><p>What you make with the <a href="templates.html">templates</a> and the <a href="cut.html">editor</a> is yours, on your channel or your website.</p><p>Daylong is free for people, freelancers, nonprofits and companies of up to 3. A company of 4 or more pays $25 a month for each person who uses it. Nobody may sell Daylong itself or post the films as their own. <a href="https://github.com/hammadashraf96/daylong/blob/main/LICENSE">Read the license</a>.</p><p>The typefaces are Gabarito, Familjen Grotesk, Big Shoulders Display and Young Serif, all under the Open Font License. iPhone photos are opened with libheif where the browser can’t.</p></div></section></div>''','<script type="module" src="rule.js?v=VERSION"></script>')
 page("404.html","Not found | Daylong","This page is not here.",f'''<h1>This page r{O}lled away</h1><p>The disc is still here. Throw it around, or <a href="index.html">go back to the films</a>.</p><canvas tabindex="0" role="application" aria-label="A yellow disc. The arrow keys throw it."></canvas>''','<script src="lost.js?v=VERSION" defer></script><script type="module">import "./land.js?v=VERSION";</script>',"lost",base='<base href="/daylong/">\n')
